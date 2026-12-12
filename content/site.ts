@@ -11,9 +11,10 @@ export const SITE = {
     '我做“别人用得起来的东西”：自研组件库 Litefy UI（litefy.top）支撑内部运维平台 ops-web；' +
     '为医院检验科与放射科构建 LIS / PACS 服务，打通 HL7 与 DICOM 协议、与商用 HIS 联动，并以 Tauri 交付桌面客户端。',
   contact: {
-    email: 'todo@example.com', // 占位：邮箱
+    email: 'todo@example.com', // 占位：求职专用邮箱（与日常邮箱隔离）
     github: 'https://github.com/your-name', // 占位：GitHub
     litefy: 'https://litefy.top',
+    wechat: '【你的微信号】', // 占位：微信号（纯文本展示，不做外链）
   },
   experience: [
     // 占位：工作经历时间线

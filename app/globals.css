@@ -150,10 +150,10 @@ footer .todo { color: #b0b8c9; }
 }
 /* 展厅视口：2D 世界容器与 3D Canvas 的共同定位基准 */
 .studio-viewport {
-  position: absolute; inset: 0; overflow: hidden; cursor: grab; touch-action: none;
+  position: absolute; inset: 0; overflow: hidden; cursor: default; touch-action: none;
   user-select: none; -webkit-user-select: none;
 }
-.studio-viewport:active { cursor: grabbing; }
+/* 左键专职点击、无拖拽操作：不再用 grabbing（会误导成"可拖动"）。中键旋转时保持默认箭头即可。 */
 .studio-world {
   position: absolute; top: 0; left: 0; transform-origin: 0 0; will-change: transform;
   transition: transform 0.45s cubic-bezier(0.22, 0.8, 0.25, 1);
@@ -404,6 +404,30 @@ footer .todo { color: #b0b8c9; }
 .card-overlay { font-size: 14px; }
 .card-overlay p { color: #3a4a68; margin: 8px 0 0; }
 
+/* 导览员个人资料卡：窄幅、单人档案观感 */
+.profile-card { width: min(560px, 100%); }
+.profile-lead { color: #3a4a68; line-height: 1.75; margin: 0 0 18px; }
+.profile-section-title {
+  font-size: 12px; font-weight: 600; letter-spacing: 0.06em;
+  color: #6b7a96; margin: 18px 0 10px;
+  padding-bottom: 6px; border-bottom: 1px solid rgba(34, 49, 77, 0.08);
+}
+.profile-tags { display: flex; flex-wrap: wrap; gap: 8px; }
+.profile-tag {
+  background: #f1efff; color: #5b4fd6;
+  border: 1px solid rgba(124, 108, 255, 0.25);
+  border-radius: 999px; padding: 5px 12px; font-size: 12.5px;
+}
+.profile-contact { display: flex; flex-direction: column; gap: 9px; font-size: 14px; }
+.profile-contact a { color: var(--oc, #7c6cff); text-decoration: none; }
+.profile-contact a:hover { text-decoration: underline; }
+.profile-contact span { color: #3a4a68; }
+.profile-hint {
+  margin: 20px 0 0; padding-top: 14px;
+  border-top: 1px dashed rgba(34, 49, 77, 0.14);
+  font-size: 12px; color: #8a97b1; line-height: 1.6;
+}
+
 /* ---------- 2.5D 可点的「电脑」（不再有圆点与文字 pill） ---------- */
 .hot { cursor: pointer; }
 .hot:focus-visible { outline: none; }
@@ -617,3 +641,127 @@ footer .todo { color: #b0b8c9; }
 .book-empty { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; color: #5a6a8a; }
 .book-empty p { margin: 0; font-size: 15px; font-weight: 600; }
 .book-hint { font-size: 12.5px !important; font-weight: 400 !important; opacity: 0.75; }
+/* ---------- 后端流程浮层（WorkFlow · React Flow + 构建期 Shiki） ---------- */
+.wf-mask {
+  position: fixed; inset: 0; z-index: 110;
+  background: rgba(15, 23, 42, 0.55); backdrop-filter: blur(5px);
+  display: flex; align-items: center; justify-content: center; padding: 20px;
+}
+.wf-shell {
+  width: min(1400px, 100%); height: min(800px, 94vh);
+  display: flex; flex-direction: column;
+  background: #ffffff; color: #22314d;
+  border: 1px solid rgba(34, 49, 77, 0.12);
+  border-top: 3px solid var(--oc, #5b6cff);
+  border-radius: 16px; overflow: hidden;
+  box-shadow: 0 24px 80px rgba(15, 23, 42, 0.35);
+}
+.wf-head { display: flex; align-items: flex-start; gap: 16px; padding: 15px 20px 13px; border-bottom: 1px solid var(--line); }
+.wf-head-main { flex: 1; min-width: 0; }
+.wf-head h3 { margin: 0 0 4px; font-size: 17px; }
+.wf-head > .wf-head-main > p { margin: 0; font-size: 13px; color: var(--ink-2); line-height: 1.65; max-width: 86ch; }
+.wf-stack { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+.wf-stack span {
+  font-size: 11.5px; padding: 2px 9px; border-radius: 999px;
+  background: color-mix(in srgb, var(--oc) 12%, #ffffff);
+  color: color-mix(in srgb, var(--oc) 60%, #1a2233);
+  border: 1px solid color-mix(in srgb, var(--oc) 30%, transparent);
+}
+.wf-actions { display: flex; align-items: center; gap: 10px; flex: none; }
+.wf-hint { font-size: 11.5px; color: var(--ink-2); }
+.wf-body { flex: 1; display: flex; min-height: 0; }
+
+/* 左：节点图 */
+.wf-flow { flex: 1.5; min-width: 0; border-right: 1px solid var(--line); background: #fbfcfe; }
+.wf-node {
+  width: 170px; padding: 7px 12px 9px;
+  background: #ffffff; border: 1px solid var(--line); border-radius: 10px;
+  cursor: pointer; transition: border-color 0.15s, box-shadow 0.15s;
+}
+.wf-node:hover { border-color: var(--oc); }
+.wf-node.is-selected {
+  border-color: var(--oc);
+  box-shadow: 0 0 0 2.5px color-mix(in srgb, var(--oc) 32%, transparent);
+}
+.wf-node--external { border-style: dashed; background: #f5f7fa; }
+.wf-node--store { box-shadow: inset 3px 0 0 #0ea5b7; }
+.wf-node.is-selected.wf-node--store { box-shadow: inset 3px 0 0 #0ea5b7, 0 0 0 2.5px color-mix(in srgb, var(--oc) 32%, transparent); }
+.wf-node-kind { display: inline-block; font-size: 10px; letter-spacing: 0.5px; text-transform: uppercase; color: #9aa3b5; margin-bottom: 1px; }
+.wf-node-label { display: block; font-size: 13.5px; font-weight: 600; color: #22314d; line-height: 1.35; }
+.wf-node.is-selected .wf-node-label { color: color-mix(in srgb, var(--oc) 65%, #1a2233); }
+.wf-handle { opacity: 0; width: 6px; height: 6px; }
+
+/* 右：代码面板 */
+.wf-code { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.wf-code-head { padding: 13px 18px 10px; border-bottom: 1px solid var(--line); }
+.wf-code-head h4 { margin: 0 0 3px; font-size: 14.5px; color: color-mix(in srgb, var(--oc) 55%, #1a2233); }
+.wf-code-desc { margin: 0; font-size: 12.5px; color: var(--ink-2); line-height: 1.6; }
+.wf-code-tabs { display: flex; gap: 6px; flex-wrap: wrap; padding: 10px 18px 0; }
+.wf-tab {
+  font-size: 12px; padding: 5px 10px; border: 1px solid var(--line);
+  background: #ffffff; border-radius: 8px; color: var(--ink-2);
+}
+.wf-tab.is-on { border-color: var(--oc); color: color-mix(in srgb, var(--oc) 60%, #1a2233); font-weight: 600; }
+.wf-code-meta { display: flex; gap: 10px; align-items: baseline; padding: 10px 18px 0; font-size: 11.5px; color: var(--ink-2); }
+.wf-src { font-family: ui-monospace, 'Cascadia Code', Consolas, monospace; }
+.wf-lines { color: #9aa3b5; white-space: nowrap; }
+.wf-note {
+  margin: 9px 18px 0; padding: 8px 12px;
+  font-size: 12px; line-height: 1.65; color: #7a5c12;
+  background: #fff8e6; border: 1px solid #f0ddaa; border-radius: 8px;
+}
+.wf-code-scroll { flex: 1; overflow: auto; margin-top: 9px; border-top: 1px solid var(--line); }
+.wf-code-html pre {
+  margin: 0; padding: 13px 18px 16px;
+  font-family: ui-monospace, 'Cascadia Code', Consolas, monospace;
+  font-size: 12.3px; line-height: 1.62; tab-size: 4;
+}
+.wf-code-html code { font-family: inherit; }
+.wf-fallback { margin: 0; padding: 13px 18px 16px; font-size: 12.3px; line-height: 1.62; background: #ffffff; }
+.wf-code-empty { padding: 26px 22px; font-size: 13px; color: var(--ink-2); line-height: 1.7; }
+.wf-code-empty-title { margin: 0 0 6px; font-size: 14px; font-weight: 700; color: var(--ink); }
+.wf-code-empty p { margin: 0 0 8px; }
+
+button.mon-link { background: none; border: none; padding: 0; }
+
+@media (max-width: 860px) {
+  .wf-body { flex-direction: column; }
+  .wf-flow { flex: none; height: 42%; border-right: none; border-bottom: 1px solid var(--line); }
+  .wf-hint { display: none; }
+}
+.wf-canvas { width: 100%; height: 100%; }
+/* 边上协议标签兜底（React Flow SVG text / bg rect） */
+.wf-canvas .react-flow__edge-text { font-size: 13px; font-weight: 600; fill: #1a2233; }
+.wf-canvas .react-flow__edge-textbg { stroke: #c2cbdc; stroke-width: 1; }
+
+/* 浮层模式 tab（项目代码 / 客户端预览） */
+.wf-modes { display: flex; gap: 8px; align-items: center; padding: 10px 20px 12px; border-bottom: 1px solid var(--line); }
+.wf-mode {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 13px; padding: 6px 16px; border-radius: 999px;
+  border: 1px solid var(--line); background: #ffffff; color: var(--ink-2);
+}
+.wf-mode.is-on {
+  background: color-mix(in srgb, var(--oc) 14%, #ffffff);
+  border-color: var(--oc);
+  color: color-mix(in srgb, var(--oc) 60%, #1a2233);
+  font-weight: 600;
+}
+.wf-mode-dot { font-size: 10.5px; padding: 1px 7px; border-radius: 999px; background: #fff3cd; color: #7a5c12; font-weight: 400; }
+
+/* 客户端预览 tab（占位卡；接入 demo/video 后按 status 扩展渲染） */
+.wf-preview { flex: 1; display: flex; align-items: center; justify-content: center; padding: 40px; background: #fbfcfe; }
+.wf-preview-card {
+  max-width: 580px; background: #ffffff;
+  border: 1px solid var(--line); border-top: 3px solid var(--oc);
+  border-radius: 14px; padding: 26px 30px 24px;
+}
+.wf-preview-badge {
+  display: inline-block; font-size: 11.5px; padding: 3px 10px; border-radius: 999px;
+  background: color-mix(in srgb, var(--oc) 12%, #ffffff);
+  color: color-mix(in srgb, var(--oc) 60%, #1a2233);
+  margin-bottom: 12px;
+}
+.wf-preview-card h4 { margin: 0 0 8px; font-size: 16px; }
+.wf-preview-card p { margin: 0; font-size: 13px; color: var(--ink-2); line-height: 1.75; }
+.wf-preview-plan { margin-top: 12px !important; padding-top: 12px; border-top: 1px dashed var(--line); font-size: 12.5px !important; }

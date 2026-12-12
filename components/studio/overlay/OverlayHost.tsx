@@ -6,6 +6,7 @@ import { projectById, type ProjectId } from '@/content/projects'
 import type { Hotspot } from '@/content/hotspots'
 import ProjectScreen from './ProjectScreen'
 import BookOverlay from './BookOverlay'
+import ProfileOverlay from './ProfileOverlay'
 
 interface Props {
   active: Hotspot | null
@@ -33,6 +34,10 @@ export default function OverlayHost({ active, onClose }: Props) {
 
   if (ref === 'magazine') {
     return <BookOverlay onClose={onClose} />
+  }
+
+  if (ref === 'profile') {
+    return <ProfileOverlay onClose={onClose} />
   }
 
   if (!ref.startsWith('card:')) {

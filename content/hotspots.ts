@@ -6,7 +6,7 @@
 import type { StationId } from './stations'
 import type { ProjectId } from './projects'
 
-export type OverlayRef = ProjectId | 'card:led' | 'card:lightbox' | 'card:end' | 'magazine'
+export type OverlayRef = ProjectId | 'card:led' | 'card:lightbox' | 'card:end' | 'magazine' | 'profile'
 
 export interface Hotspot {
   id: string
@@ -38,6 +38,7 @@ export const HOTSPOTS: Hotspot[] = [
   { id: 'door1', label: '机房运维室 · ops-web', pos: [100, 210], station: 'S3', theme: '#0ea5b7' },
   { id: 'door2', label: 'DR 影像室 · PACS', pos: [320, 210], station: 'S4', theme: '#3b82f6' },
   { id: 'door3', label: '检验科 · LIS', pos: [540, 210], station: 'S5', theme: '#0d9f6e' },
+  { id: 'door4', label: '体检中心 · 公卫体检', pos: [700, 210], station: 'S7', theme: '#f59e0b' },
   {
     id: 'monitor-ops',
     label: 'ops-web · 内网运维平台',
@@ -75,6 +76,14 @@ export const HOTSPOTS: Hotspot[] = [
     theme: '#0d9f6e',
   },
   {
+    id: 'station-checkup',
+    label: '体检中心 · 公卫体检',
+    pos: [706, 132],
+    station: 'S7',
+    overlay: 'checkup',
+    theme: '#f59e0b',
+  },
+  {
     id: 'lightbox',
     label: 'DICOM 测试影像（脱敏）',
     pos: [367, 80],
@@ -87,9 +96,17 @@ export const HOTSPOTS: Hotspot[] = [
     },
   },
   {
+    id: 'guide',
+    label: '关于我 · 点击了解作者',
+    pos: [140, 256], // 走廊西段 x=7m(z=12.8m)，进门即见；与导览员 mesh 同址
+    station: 'S0',
+    overlay: 'profile',
+    theme: '#7c6cff',
+  },
+  {
     id: 'end',
     label: '联系我',
-    pos: [602, 250],
+    pos: [782, 250],
     station: 'S6',
     overlay: 'card:end',
     theme: '#f06ba8',
@@ -103,7 +120,7 @@ export const HOTSPOTS: Hotspot[] = [
 // 2.5D 场景的可点物体：只保留「电脑/屏幕」这类设备本体（设备上的圆点与文字 pill 全部移除）。
 // 点击工位电脑 = 镜头飞到该房间 + 弹出一块电脑屏幕播放该项目；机柜、门牌、灯箱、结语门不再单独可点。
 export const SCREENS: Hotspot[] = HOTSPOTS.filter((h) =>
-  ['monitor-ops', 'station-pacs', 'station-lis', 'tv', 'magazine'].includes(h.id),
+  ['monitor-ops', 'station-pacs', 'station-lis', 'station-checkup', 'tv', 'magazine'].includes(h.id),
 )
 
 export const screenById = (id: string): Hotspot => SCREENS.find((h) => h.id === id)!

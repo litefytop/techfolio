@@ -1,7 +1,7 @@
 'use client'
 
 // 可交互反馈（游戏化）：
-// ① 手型光标（必须写 canvas 自身，viewport 的 cursor:grab 会盖住 body 上的设置）
+// ① 手型光标（必须写 canvas 自身，viewport 的 cursor 会盖住 body 上的设置）
 // ② 可点物**表面荧光**：材质本身换成亮主题色并强自发光（白桌面 + 微弱光根本看不出区别）
 // ③ 物体脚下**一圈常亮光圈**（additive 叠加、趴在地上），这是游戏里最常见的“这东西能点”的诱导
 // 全部是静态的：不呼吸、不随悬停变色、没有头顶浮标（用户否决过浮动箭头/呼吸动画）。
@@ -11,10 +11,15 @@ import * as THREE from 'three'
 import { useThree } from '@react-three/fiber'
 import { hotspotById, type Hotspot } from '@/content/hotspots'
 
-/** 光标：pointer = 可点，grab = 默认拖拽 */
+// 点击判定阈值（px）：pointerdown→pointerup 位移 ≤ 此值才算点击。
+// 5px 对触控板太严——轻点时常被判成拖动吞掉（用户"点击始终失败"）；12px 宽松且安全
+// （左键不绑相机操作、右键禁用，不存在"拖动视角误触点击"）。三处判定统一用此常量，与蓝图 §1 一致。
+export const CLICK_SLOP = 12
+
+/** 光标：pointer = 可点（手型），default = 默认箭头。左键纯点击、无拖拽，禁止 grab/grabbing。 */
 export function useCursor() {
   const gl = useThree((s) => s.gl)
-  return (c: 'pointer' | 'grab') => {
+  return (c: 'pointer' | 'default') => {
     gl.domElement.style.cursor = c
   }
 }
@@ -88,7 +93,7 @@ export function Interactive({
     <group
       ref={group}
       onClick={(e) => {
-        if (e.delta > 5) return // 拖动平移，不算点击
+        if (e.delta > CLICK_SLOP) return // 拖动，不算点击
         e.stopPropagation()
         onActivate(hs)
       }}
@@ -96,7 +101,7 @@ export function Interactive({
         e.stopPropagation()
         cursor('pointer')
       }}
-      onPointerOut={() => cursor('grab')}
+      onPointerOut={() => cursor('default')}
     >
       {children}
       {disc && (

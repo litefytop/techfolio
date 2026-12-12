@@ -2,13 +2,13 @@
 // 同一份数据供三处消费：标准版项目区 / HTML 浮层 / 3D 热点与房间导航。
 // 当前为骨架阶段：正文全部占位，浮层内容区块标题按蓝图 03 结构列出，后续逐项填充。
 
-export type ProjectId = 'litefy' | 'ops-web' | 'lis' | 'pacs'
+export type ProjectId = 'litefy' | 'ops-web' | 'lis' | 'pacs' | 'checkup'
 
 export interface Project {
   id: ProjectId
   name: string
   tagline: string
-  room: 'corridor-tv' | 'room1' | 'room2' | 'room3'
+  room: 'corridor-tv' | 'room1' | 'room2' | 'room3' | 'room4'
   roomLabel: string
   themeColor: string
   anchor: string // 标准版锚点（浮层「在标准版查看」跳转用）
@@ -61,7 +61,7 @@ export const PROJECTS: Project[] = [
       '仅内网部署，演示以录屏为准',
     ],
     overlayType: 'content',
-    overlaySections: ['概览', '架构图（SVG 占位）', '流程与代码（4 个折叠分片占位）', '难点总结', '演示录屏（占位）', 'GitHub 链接'],
+    overlaySections: ['概览', '架构图（SVG 占位）', '流程与代码（4 个折叠分片占位）', '难点总结', '客户端预览（hip-client demo · 占位）', 'GitHub 链接'],
     links: { github: undefined, note: 'GitHub 占位 · 内网项目仅录屏演示' },
   },
   {
@@ -81,8 +81,8 @@ export const PROJECTS: Project[] = [
       '网页不直接运行 Tauri 客户端，预览优先录屏；Web 预览版复刻为可选二期',
     ],
     overlayType: 'content',
-    overlaySections: ['概览', 'LIS 流程', 'HL7 报文样例（脱敏占位）', '代码分片（占位）', '对接 HIS 逻辑', '演示录屏（占位）'],
-    flow: ['检验设备', 'HL7 接收', '解析入库', 'HTTP 接口', 'HIS 同步'],
+    overlaySections: ['概览', 'LIS 流程', 'HL7 报文样例（脱敏占位）', '项目代码（流程图 · 点击节点看脱敏代码）', '对接 HIS 逻辑', '客户端预览（hip-client demo · 占位）'],
+    flow: ['检验设备', 'HL7 接收', '解析入库', '工作站直查'],
     links: { github: undefined, note: 'GitHub 占位 · 录屏演示' },
   },
   {
@@ -102,7 +102,28 @@ export const PROJECTS: Project[] = [
       '与 LIS 同规则：录屏优先，独立录屏、独立浮层，不与 LIS 合并',
     ],
     overlayType: 'content',
-    overlaySections: ['概览', 'WorkList / C-STORE 流程', '对接 HIS 申请单逻辑', '代码分片（占位）', '演示录屏（占位）'],
+    overlaySections: ['概览', 'WorkList / C-STORE 流程', '对接 HIS 申请单逻辑', '项目代码（流程图 · 点击节点看脱敏代码）', '客户端预览（hip-client demo · 占位）'],
+    links: { github: undefined, note: 'GitHub 占位 · 录屏演示' },
+  },
+  {
+    id: 'checkup',
+    name: '体检中心',
+    tagline: '公卫年度体检数据聚合 · 对接商用 HIS 与自研 LIS 生成体检报告',
+    room: 'room4',
+    roomLabel: '房间 4 · 体检中心',
+    themeColor: '#f59e0b',
+    anchor: 'checkup',
+    tags: ['数据聚合', 'DSL 查询引擎', '商用 HIS 对接', '共享 PG 直读'],
+    summary:
+      '公卫年度体检的数据聚合平台：HIS 的居民档案与体检明细由客户端中转同步（HIS 登录依赖浏览器加密库、服务端无法直连），自研 LIS 的检验报告经共享 PostgreSQL 直读并人工匹配，最终聚合为可联查、可打印的体检报告。',
+    bullets: [
+      '业务链路：HIS 档案/明细（客户端中转）→ 共享库直读 LIS 检验 → 人工匹配关联 → 体检联查 · 报告打印',
+      '自研查询 DSL：字段白名单 + 操作符封闭 + 全参数绑定，前端筛选器自由度与防注入兼得',
+      '覆盖式 upsert：HIS 数据重推天然幂等；定量白名单之外的明细丢弃单独计数、可对账',
+    ],
+    overlayType: 'content',
+    overlaySections: ['概览', '体检数据聚合流程', 'DSL 查询设计', '项目代码（流程图 · 点击节点看脱敏代码）', '客户端预览（hip-client demo · 占位）'],
+    flow: ['HIS 档案/明细（客户端中转）', 'LIS 检验直读', '人工匹配关联', '体检联查', '报告打印'],
     links: { github: undefined, note: 'GitHub 占位 · 录屏演示' },
   },
 ]

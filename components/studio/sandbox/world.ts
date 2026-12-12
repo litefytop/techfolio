@@ -14,7 +14,7 @@ export const WALL_T = 0.2
 export const WALL_COLOR = '#f7f1e6'
 export const DIVIDER_COLOR = '#efe6d2'
 
-export type ZoneId = 'S3' | 'S4' | 'S5' | 'COR'
+export type ZoneId = 'S3' | 'S4' | 'S5' | 'S7' | 'COR'
 
 // 遮挡检测分区：相机 → 采样点连线命中的墙淡出（每区 3 个采样点：中心 + 对角，避免单射线漏判）
 export const ZONES: { id: ZoneId; samples: [number, number, number][] }[] = [
@@ -41,6 +41,14 @@ export const ZONES: { id: ZoneId; samples: [number, number, number][] }[] = [
       [wx(526), 1.3, wz(132)],
       [wx(450), 1.3, wz(80)],
       [wx(600), 1.3, wz(190)],
+    ],
+  },
+  {
+    id: 'S7',
+    samples: [
+      [wx(704), 1.3, wz(132)],
+      [wx(648), 1.3, wz(84)],
+      [wx(764), 1.3, wz(188)],
     ],
   },
   {

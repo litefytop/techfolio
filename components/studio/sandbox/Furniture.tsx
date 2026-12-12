@@ -265,6 +265,35 @@ export default function Furniture({ onActivate }: { onActivate: (h: Hotspot) => 
         />
       </Clickable>
 
+      {/* ── 体检中心（x 31.4–39）：候检椅排 + 导检台 + 体检工作站 ── */}
+      {/* 候检椅（四把联排，靠北墙） */}
+      {[0, 1, 2, 3].map((i) => (
+        <group key={`wait-chair-${i}`} position={[32.2 + i * 0.62, 0, 4.1]}>
+          <Box position={[0, 0.45, 0]} size={[0.5, 0.08, 0.5]} color="#fbd75b" />
+          <Box position={[0, 0.72, -0.24]} size={[0.5, 0.5, 0.07]} color="#f59e0b" />
+          {[0.18, -0.18].map((dx) => (
+            <mesh key={dx} position={[dx, 0.22, 0.2]}>
+              <cylinderGeometry args={[0.03, 0.03, 0.44, 8]} />
+              <meshToonMaterial color="#8a6d4a" gradientMap={G} />
+            </mesh>
+          ))}
+        </group>
+      ))}
+      {/* 导检台（候检区分隔） */}
+      <Box position={[33.6, 0.55, 6.4]} size={[0.35, 1.1, 2.2]} color="#f3e2c2" />
+      <Box position={[33.6, 1.14, 6.4]} size={[0.45, 0.08, 2.4]} color="#e8d3a8" />
+      {/* 体检工作站 */}
+      <Clickable hs={hotspotById('station-checkup')} onActivate={onActivate}>
+        <Workstation
+          x={36.6}
+          z={7.6}
+          w={3.0}
+          title="体检中心 · 公卫体检"
+          items={['HIS 档案/明细中转', '检验报告人工匹配', '体检联查 · 报告打印']}
+          accent="#f59e0b"
+        />
+      </Clickable>
+
       {/* ── 走廊：杂志架 ── */}
       <MagazineRack onActivate={onActivate} />
     </group>

@@ -11,9 +11,11 @@
   "dependencies": {
     "@react-three/drei": "^10.7.9",
     "@react-three/fiber": "^9.8.2",
+    "@xyflow/react": "^13.1.0",
     "next": "^16.5.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
+    "shiki": "^4.6.1",
     "three": "^0.187.0"
   },
   "devDependencies": {

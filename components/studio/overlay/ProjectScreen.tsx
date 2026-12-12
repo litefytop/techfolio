@@ -2,6 +2,8 @@
 
 import { Fragment, useEffect, useMemo, useState } from 'react'
 import type { Project } from '@/content/projects'
+import { WORK_FLOWS } from '@/content/works'
+import WorkFlowDetail from '@/components/works/WorkFlowDetail'
 
 // 一块「电脑屏幕」：显示器边框 + 屏幕内的项目轮播（自动播放，可暂停/上一屏/下一屏）。
 // 屏幕里的内容全部来自 content/projects.ts（构建期内置，零请求），不再是骨架占位。
@@ -39,11 +41,14 @@ export default function ProjectScreen({ project, onClose }: { project: Project; 
   const slides = useMemo(() => buildSlides(project), [project])
   const [idx, setIdx] = useState(0)
   const [paused, setPaused] = useState(false)
+  const [flowOpen, setFlowOpen] = useState(false)
+  const hasFlow = Boolean(WORK_FLOWS[project.id])
 
   // 换项目时从头播
   useEffect(() => {
     setIdx(0)
     setPaused(false)
+    setFlowOpen(false)
   }, [project.id])
 
   useEffect(() => {
@@ -146,6 +151,11 @@ export default function ProjectScreen({ project, onClose }: { project: Project; 
                   ›
                 </button>
               </div>
+              {hasFlow && (
+                <button className="mon-link" onClick={() => setFlowOpen(true)}>
+                  项目代码 ↘
+                </button>
+              )}
               <a className="mon-link" href={`/#${project.anchor}`}>
                 在标准版查看 ↗
               </a>
@@ -154,6 +164,10 @@ export default function ProjectScreen({ project, onClose }: { project: Project; 
         </div>
         <div className="mon-neck" aria-hidden="true" />
         <div className="mon-base" aria-hidden="true" />
+
+        {flowOpen && (
+          <WorkFlowDetail projectId={project.id} themeColor={project.themeColor} onClose={() => setFlowOpen(false)} />
+        )}
       </div>
     </div>
   )

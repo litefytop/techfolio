@@ -20,11 +20,12 @@ const ROOMS: Room[] = [
   { id: 'S3', x: 26, w: 178, fill: '#e3f2fd', label: '机房', accent: '#0ea5b7' },
   { id: 'S4', x: 212, w: 212, fill: '#eae6f9', label: 'DR 室', accent: '#3b82f6' },
   { id: 'S5', x: 432, w: 182, fill: '#e6f7ec', label: '检验科', accent: '#0d9f6e' },
+  { id: 'S7', x: 628, w: 152, fill: '#fdf3e0', label: '体检中心', accent: '#f59e0b' },
 ]
 
 const ROOM_Y = 66
 const ROOM_H = 140
-const DOORS = [100, 320, 540]
+const DOORS = [100, 320, 540, 698]
 
 interface Props {
   current: StationId
@@ -42,7 +43,7 @@ export default function MiniMap({ current, visited, onNavigate }: Props) {
       <div className="hud-map-title">展厅地图</div>
       <svg
         className="hud-map-svg"
-        viewBox="0 48 630 252"
+        viewBox="0 48 810 252"
         width={300}
         height={120}
         role="img"
@@ -50,13 +51,13 @@ export default function MiniMap({ current, visited, onNavigate }: Props) {
       >
         <defs>
           <clipPath id="mm-building">
-            <rect x={20} y={60} width={600} height={230} rx={10} />
+            <rect x={20} y={60} width={778} height={230} rx={10} />
           </clipPath>
         </defs>
 
         <g clipPath="url(#mm-building)">
           {/* 墙体底色：整栋是一个围合体，房间只由墙隔开，墙外没有空档 */}
-          <rect x={20} y={60} width={600} height={230} className="mm-wall" />
+          <rect x={20} y={60} width={778} height={230} className="mm-wall" />
 
           {/* 三间房：地板铺到墙根，相邻房间共用一道 8px 实墙；整块可点 */}
           {ROOMS.map((r) => {
@@ -104,9 +105,9 @@ export default function MiniMap({ current, visited, onNavigate }: Props) {
             aria-label={`前往 ${stationById('S1').label}`}
           >
             <title>{stationById('S1').label}</title>
-            <rect x={26} y={214} width={588} height={70} className="mm-corridor" />
-            <rect x={26} y={214} width={588} height={70} className="mm-room-hover" />
-            <rect x={26} y={214} width={588} height={70} className="mm-room-ring" />
+            <rect x={26} y={214} width={766} height={70} className="mm-corridor" />
+            <rect x={26} y={214} width={766} height={70} className="mm-room-hover" />
+            <rect x={26} y={214} width={766} height={70} className="mm-room-ring" />
             <text x={196} y={256} className="mm-area">
               走廊
             </text>
@@ -119,7 +120,7 @@ export default function MiniMap({ current, visited, onNavigate }: Props) {
         </g>
 
         {/* 建筑外轮廓（压在裁剪边缘，圆角干净） */}
-        <rect x={20} y={60} width={600} height={230} rx={10} className="mm-outline" />
+        <rect x={20} y={60} width={778} height={230} rx={10} className="mm-outline" />
 
         {/* 站位点（数据同源：view.x/y；纯圆点，hover 提示完整站位名） */}
         {STATIONS.map((s) => {

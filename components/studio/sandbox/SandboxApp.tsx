@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { type Hotspot } from '@/content/hotspots'
 import { stationById, type StationId } from '@/content/stations'
 import { detectCapability } from '@/lib/capability'
+import { wx, wz } from './world'
 import Scene from './Scene'
 import HUD from '@/components/studio/hud/HUD'
 import OverlayHost from '@/components/studio/overlay/OverlayHost'
@@ -22,12 +23,27 @@ export default function SandboxApp() {
   const [overlay, setOverlay] = useState<Hotspot | null>(null)
   const [showTip, setShowTip] = useState(true)
   const [askExit, setAskExit] = useState(false)
+  // 导览员自由寻路目标（世界米坐标 x,z）：初值走廊家位；点地面→点击点；点电脑→该热点位置。
+  // 与 station 解耦：station 只驱动 HUD 高亮/铅门状态，人物走位完全由 guideGoal 决定（蓝图 §4）。
+  const [guideGoal, setGuideGoal] = useState<[number, number]>([wx(140), wz(256)])
 
-  // 点击热点：相机飞往目标站位，到位后（约 0.9s）打开对应浮层
+  // 点地面任意处 → 人物走到该精确点；不动 station（纯走位，不改变 HUD/浮层）。
+  const onGroundClick = useCallback((x: number, z: number) => {
+    setGuideGoal([x, z])
+  }, [])
+
+  // 点击热点：
+  // - 导览员（profile）= 即时弹资料卡，人物不动（见蓝图 §4）。
+  // - 电脑/杂志架 = 人物走到该热点世界坐标 + 浮层即时打开（不等到位，用户要"点击即看画面"）。
   const activate = useCallback((h: Hotspot) => {
+    if (h.overlay === 'profile') {
+      setOverlay(h)
+      return
+    }
     setStation(h.station)
     setVisited((v) => (v.includes(h.station) ? v : [...v, h.station]))
-    if (h.overlay) window.setTimeout(() => setOverlay(h), 900)
+    setGuideGoal([wx(h.pos[0]), wz(h.pos[1])])
+    if (h.overlay) setOverlay(h)
   }, [])
 
   const navigate = useCallback((id: StationId) => {
@@ -82,7 +98,13 @@ export default function SandboxApp() {
   return (
     <div className="studio-root">
       <div className="studio-viewport">
-        <Scene station={station} onActivate={activate} onExit={() => setAskExit(true)} />
+        <Scene
+          station={station}
+          guideGoal={guideGoal}
+          onGroundClick={onGroundClick}
+          onActivate={activate}
+          onExit={() => setAskExit(true)}
+        />
       </div>
       <HUD
         current={station}

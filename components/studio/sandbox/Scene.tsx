@@ -4,17 +4,19 @@ import { useEffect, useMemo, useRef } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { OrbitControls } from '@react-three/drei'
 import * as THREE from 'three'
-import { stationById, type StationId } from '@/content/stations'
+import { type StationId } from '@/content/stations'
 import Building from './Building'
 import Furniture from './Furniture'
-import { ZONES, wx, wz } from './world'
+import Guide from './Guide'
+import { ZONES } from './world'
 
 type ControlsImpl = React.ComponentRef<typeof OrbitControls>
 
 // 双点医院式 3D 沙盘场景（/studio）：
-// 相机 = 自由视角（鼠标左键拖动平移 / 滚轮缩放 / Q·E 键绕目标旋转，俯仰限位）；
+// 相机 = 第三人称跟随：target 恒定锁定导览员人物，人物走到哪镜头跟到哪；
+//   中键拖动旋转 + 滚轮缩放 + Q·E 绕人物旋转（俯仰限位）；平移已取消（会与跟随冲突）。
 // 点击 = 仅在没有拖动的情况下才触发交互（拖动阈值 5px，用 R3F 的 e.delta 判定）；
-// 站位切换 = 相机阻尼飞行到该房间（用户一操作视角即中断）；
+// 站位切换 = 人物走向该站位，相机跟随（不再飞行相机）；
 // 遮挡 = TPH 做法：相机 → 各分区采样点的射线命中的墙自动淡出（0.12），离开视线即恢复。
 // 房间与家具永远可见，不做"关房/开房"。
 
@@ -24,45 +26,56 @@ const FADE_OPACITY = 0.7
 // Q/E 旋转速度（rad/s），双点医院手感约 90°/s
 const ROT_SPEED = 1.55
 
-// 站位 → 相机目标点/距离（view.x/y 为 2D px 焦点，zoom 反推距离）
-function stationView(id: StationId) {
-  const s = stationById(id)
-  const target = new THREE.Vector3(wx(s.view.x), 0.6, wz(s.view.y))
-  const dist = THREE.MathUtils.clamp(34 / s.view.zoom, 7, 30)
-  // 东南方向斜俯视（双点医院默认机位方向），偏移向量归一后乘距离
+// 导览员家位（走廊西段，进门即见）——初始相机对准此处，之后由 FollowCamera 跟随
+const HOME_X = 7
+const HOME_Z = 12.8
+
+// 初始机位：target = 人物家位上半身，东南斜俯视偏移
+function initialView() {
+  const target = new THREE.Vector3(HOME_X, 1.2, HOME_Z)
+  const dist = 18
   const offset = new THREE.Vector3(0.34, 0.82, 0.62).normalize().multiplyScalar(dist)
   return { pos: target.clone().add(offset), target }
 }
 
-function CameraRig({
-  station,
+// 第三人称跟随相机：target 恒定锁定导览员位置（y 取 1.2，对准上半身）。
+// 关键：只改 target，相机相对 target 的球坐标偏移交给 OrbitControls 维护——
+// 这样用户中键旋转 / 滚轮缩放 / Q·E 都只改观察角度与距离，不破坏跟随；平移已禁用。
+function FollowCamera({
+  guideRef,
   controlsRef,
-  flyRef,
 }: {
-  station: StationId
+  guideRef: React.MutableRefObject<THREE.Group | null>
   controlsRef: React.MutableRefObject<ControlsImpl | null>
-  flyRef: React.MutableRefObject<{ pos: THREE.Vector3; target: THREE.Vector3; active: boolean } | null>
 }) {
-  const { camera } = useThree()
+  const { camera, gl } = useThree()
 
   useEffect(() => {
-    const v = stationView(station)
-    flyRef.current = { pos: v.pos, target: v.target, active: true }
-    // 自动化验证用：暴露 controls 给截图脚本调 polar 角度（无功能影响）
+    // 自动化验证用：暴露 controls 给截图脚本读相机位置（无功能影响）
     ;(window as unknown as Record<string, unknown>).__studioControls = controlsRef.current
-  }, [station, flyRef, controlsRef])
+    // 右键彻底禁用：连浏览器右键菜单也不弹（触控板右键 = 手势/菜单，用户操作必失败）
+    const block = (e: MouseEvent) => e.preventDefault()
+    gl.domElement.addEventListener('contextmenu', block)
+    return () => gl.domElement.removeEventListener('contextmenu', block)
+  }, [controlsRef, gl])
 
   useFrame((_, dt) => {
-    const f = flyRef.current
     const c = controlsRef.current
-    if (!f || !f.active || !c) return
-    camera.position.x = THREE.MathUtils.damp(camera.position.x, f.pos.x, LAMBDA, dt)
-    camera.position.y = THREE.MathUtils.damp(camera.position.y, f.pos.y, LAMBDA, dt)
-    camera.position.z = THREE.MathUtils.damp(camera.position.z, f.pos.z, LAMBDA, dt)
-    c.target.x = THREE.MathUtils.damp(c.target.x, f.target.x, LAMBDA, dt)
-    c.target.y = THREE.MathUtils.damp(c.target.y, f.target.y, LAMBDA, dt)
-    c.target.z = THREE.MathUtils.damp(c.target.z, f.target.z, LAMBDA, dt)
-    if (camera.position.distanceTo(f.pos) < 0.08 && c.target.distanceTo(f.target) < 0.08) f.active = false
+    const g = guideRef.current
+    if (!c || !g) return
+    // 目标 = 人物世界坐标（上半身高度）；阻尼跟随，人物走、镜头平滑跟上
+    const nx = THREE.MathUtils.damp(c.target.x, g.position.x, LAMBDA, dt)
+    const ny = THREE.MathUtils.damp(c.target.y, 1.2, LAMBDA, dt)
+    const nz = THREE.MathUtils.damp(c.target.z, g.position.z, LAMBDA, dt)
+    // 关键：target 与 camera.position 平移"相同的量"，保持球坐标偏移（用户旋转/缩放）不变。
+    // 若只改 target，OrbitControls 会把偏移重算成新的朝向 → 镜头转向人物而非跟随平移。
+    const dx = nx - c.target.x
+    const dy = ny - c.target.y
+    const dz = nz - c.target.z
+    c.target.set(nx, ny, nz)
+    camera.position.x += dx
+    camera.position.y += dy
+    camera.position.z += dz
   })
   return null
 }
@@ -150,18 +163,22 @@ function FadeWalls({ wallsRef }: { wallsRef: React.MutableRefObject<THREE.Mesh[]
 
 export default function Scene({
   station,
+  guideGoal,
+  onGroundClick,
   onActivate,
   onExit,
 }: {
   station: StationId
+  guideGoal: [number, number] // 导览员自由寻路目标（世界米坐标），由 SandboxApp 管理
+  onGroundClick: (x: number, z: number) => void // 点地面任意处 → 走到该精确点
   onActivate: (h: import('@/content/hotspots').Hotspot) => void
   onExit?: () => void
 }) {
   const controlsRef = useRef<ControlsImpl | null>(null)
-  const flyRef = useRef<{ pos: THREE.Vector3; target: THREE.Vector3; active: boolean } | null>(null)
+  const guideRef = useRef<THREE.Group | null>(null)
   const wallsRef = useRef<THREE.Mesh[]>([])
 
-  const initial = useMemo(() => stationView('S0'), [])
+  const initial = useMemo(() => initialView(), [])
 
   return (
     <Canvas
@@ -176,43 +193,43 @@ export default function Scene({
       <ambientLight intensity={0.75} />
       <hemisphereLight args={['#dceaff', '#ffe8d9', 0.7]} />
       <directionalLight
-        position={[24, 34, 30]}
+        position={[30, 38, 34]}
         intensity={1.05}
         castShadow
         shadow-mapSize={[2048, 2048]}
-        shadow-camera-left={-26}
-        shadow-camera-right={26}
-        shadow-camera-top={26}
-        shadow-camera-bottom={-26}
-        shadow-camera-far={90}
+        shadow-camera-left={-34}
+        shadow-camera-right={34}
+        shadow-camera-top={30}
+        shadow-camera-bottom={-30}
+        shadow-camera-far={110}
       />
 
-      {/* 相机操作完全照双点医院：中键拖动 = 旋转 + 俯仰，左/右键拖动 = 平移，滚轮 = 缩放，
-          Q·E = 键盘旋转。不做任何屏幕上的旋转按钮。 */}
+      {/* 第三人称跟随：target 锁定导览员；取消平移（避免把镜头从人物身上挪走）。
+          左键 = 纯点击（地面寻路/人物/电脑）；右键 = 彻底禁用（不触发触控板手势/浏览器菜单）；
+          中键拖动 = 旋转 + 俯仰，滚轮 = 缩放，Q·E = 键盘旋转（见蓝图 §1）。 */}
       <OrbitControls
         ref={controlsRef}
         makeDefault
         enableDamping
         dampingFactor={0.08}
         enableRotate
-        mouseButtons={{ LEFT: THREE.MOUSE.PAN, MIDDLE: THREE.MOUSE.ROTATE, RIGHT: THREE.MOUSE.PAN }}
-        touches={{ ONE: THREE.TOUCH.PAN, TWO: THREE.TOUCH.DOLLY_PAN }}
+        enablePan={false}
+        mouseButtons={{ LEFT: THREE.MOUSE.PAN, MIDDLE: THREE.MOUSE.ROTATE, RIGHT: -1 as THREE.MOUSE }}
+        touches={{ ONE: THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_ROTATE }}
         minDistance={6}
         maxDistance={44}
         minPolarAngle={0.12}
         maxPolarAngle={1.25}
         target={initial.target}
-        onStart={() => {
-          if (flyRef.current) flyRef.current.active = false
-        }}
       />
 
-      <CameraRig station={station} controlsRef={controlsRef} flyRef={flyRef} />
+      <FollowCamera guideRef={guideRef} controlsRef={controlsRef} />
       <KeyRotate controlsRef={controlsRef} />
       <FadeWalls wallsRef={wallsRef} />
 
-      <Building walls={wallsRef} onActivate={onActivate} inUse={station === 'S4'} onExit={onExit} />
+      <Building walls={wallsRef} onGroundClick={onGroundClick} inUse={station === 'S4'} onExit={onExit} />
       <Furniture onActivate={onActivate} />
+      <Guide moverRef={guideRef} onActivate={onActivate} goal={guideGoal} />
     </Canvas>
   )
 }

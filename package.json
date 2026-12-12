@@ -1,0 +1,25 @@
+{
+  "name": "codecorridor",
+  "version": "0.1.0",
+  "private": true,
+  "description": "CodeCorridor · 双模式个人技术作品集（标准简历版 / + 俯视角2D展厅 /studio + 3D展厅 /studio3d 对比）",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start"
+  },
+  "dependencies": {
+    "@react-three/drei": "^10.7.9",
+    "@react-three/fiber": "^9.8.2",
+    "next": "^16.5.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "typescript": "^5"
+  }
+}

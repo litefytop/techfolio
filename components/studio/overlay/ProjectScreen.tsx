@@ -157,7 +157,7 @@ export default function ProjectScreen({ project, onClose }: { project: Project; 
                 </button>
               )}
               <a className="mon-link" href={`/#${project.anchor}`}>
-                在标准版查看 ↗
+                在技术集查看 ↗
               </a>
             </div>
           </div>

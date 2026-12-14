@@ -5,6 +5,15 @@ const nextConfig: NextConfig = {
   output: 'export',
   trailingSlash: true,
   images: { unoptimized: true },
+  // Tailwind CSS 4 只在站点主页的样式入口编译（app/site.css）；
+  // /studio 的既有全局样式不经过该 loader，避免两套 token 互相覆盖。
+  turbopack: {
+    rules: {
+      '*.css': {
+        loaders: ['@tailwindcss/turbopack'],
+      },
+    },
+  },
 }
 
 export default nextConfig

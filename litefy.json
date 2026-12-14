@@ -1,0 +1,43 @@
+{
+  "version": "0.6.0",
+  "scheme": "minimal",
+  "iconLibrary": "tabler",
+  "components": {
+    "path": "ui/litefy/components",
+    "installed": [
+      "icons/tabler",
+      "button",
+      "separator",
+      "timeline",
+      "list"
+    ]
+  },
+  "utils": {
+    "path": "ui/litefy/utils",
+    "installed": [
+      "cn"
+    ]
+  },
+  "skins": {
+    "path": "ui/litefy/skins",
+    "installed": [
+      "button",
+      "separator",
+      "timeline",
+      "list"
+    ]
+  },
+  "styles": {
+    "path": "ui/litefy/styles",
+    "installed": [
+      "style/minimal/preset"
+    ]
+  },
+  "templates": {
+    "path": "ui/litefy/templates",
+    "installed": []
+  },
+  "skill": {
+    "path": ".agents/skills/litefy/SKILL.md"
+  }
+}

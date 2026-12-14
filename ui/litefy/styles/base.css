@@ -1,0 +1,971 @@
+/* Shared scheme substrate — imported by every compiled CSS entry before the
+   selected scheme's index.css.
+
+   This file owns the cross-scheme grammar only: custom variants, the colour
+   namespace reset and one-to-one theme mapping, role utilities, the global base
+   contract and the shared swipe-hint keyframes. Design values, runtime ramps and
+   signature patches stay in `app/ui/schemes/<slug>/index.css`. Utilities that
+   differ visually read scheme-owned tokens here, so no component keeps a
+   scheme-specific source file. */
+
+@custom-variant dark (&:where(.dark, .dark *));
+@custom-variant upcoming (&[data-state="upcoming"]);
+@custom-variant quiet (&:is([data-variant="outline"], [data-variant="trigger"], [aria-haspopup]));
+@custom-variant plain (&:is([data-variant="text"]));
+
+@custom-variant borderless (&:where([data-border="none"]));
+@custom-variant bordered (&:where([data-border="solid"]));
+
+@custom-variant motion-safe {
+  @media (prefers-reduced-motion: no-preference) {
+    @slot;
+  }
+  &:where(:root[data-motion="full"] *) {
+    @slot;
+  }
+}
+
+/* Colour namespace: one reset + one mapping for all schemes. Shadow / radius /
+   typography presets are scheme-owned and live in each index.css. */
+@theme {
+  --color-*: initial;
+
+  --color-background: var(--background);
+  --color-track: var(--track);
+  --color-track-line: var(--track-line);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-disabled: var(--disabled);
+  --color-disabled-foreground: var(--disabled-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-border: var(--border);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-hover: var(--primary-hover);
+  --color-column: var(--primary);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-destructive-hover: var(--destructive-hover);
+  --color-info: var(--info);
+  --color-info-foreground: var(--info-foreground);
+  --color-info-hover: var(--info-hover);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-success-hover: var(--success-hover);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-warning-hover: var(--warning-hover);
+  --color-destructive-independent: var(--text-destructive-independent);
+  --color-info-independent: var(--text-info-independent);
+  --color-success-independent: var(--text-success-independent);
+  --color-warning-independent: var(--text-warning-independent);
+}
+
+@theme inline {
+  --animate-lattice: lattice-wave var(--lattice-loop, 1080ms) var(--ease-frame)
+    var(--lattice-cell-delay, 0ms) infinite;
+  --animate-swipe-hint: swipe-hint-nudge 5s var(--ease-frame) infinite;
+}
+
+/* ---------- Role utilities ---------- */
+
+@utility case-label {
+  text-transform: var(--text-transform-label);
+}
+
+@utility font-label {
+  font-family: var(--font-mono);
+  font-weight: var(--font-weight-strong);
+}
+
+@utility control-label {
+  font-family: var(--font-mono);
+  font-weight: var(--font-weight-strong);
+  letter-spacing: var(--tracking-label);
+  text-transform: var(--text-transform-label);
+}
+
+@utility control-text {
+  font-size: var(--text-label);
+  line-height: var(--leading-label);
+  font-family: var(--font-mono);
+  font-weight: var(--font-weight-strong);
+  letter-spacing: var(--tracking-label);
+  text-transform: var(--text-transform-label);
+}
+
+@utility field-invalid {
+  &:is([data-invalid="true"], [aria-invalid="true"]) {
+    border-color: var(--color-destructive-independent);
+  }
+  &:is([data-invalid="true"], [aria-invalid="true"]):focus-within {
+    outline: var(--focus-outline-destructive);
+    outline-offset: var(--focus-offset);
+    box-shadow: var(--shadow-frame-focus-destructive);
+  }
+}
+
+@utility pure-icon {
+  &[data-pure-icon="true"] {
+    aspect-ratio: 1 / 1;
+    padding: 0;
+  }
+}
+
+/* --motion-frame-duration / --crush-transition-delay are scheme-owned answers
+   for the neon per-property flow and minimal's settle-then-sink press. */
+@utility motion-frame {
+  transition-property: var(--transition-frame-properties);
+  transition-duration: var(--motion-frame-duration, var(--transition-duration-frame));
+  transition-timing-function: var(--ease-frame);
+}
+
+@utility lift {
+  translate: var(--translate-lift-x, var(--translate-lift)) var(--translate-lift);
+}
+
+@utility crush {
+  translate: var(--translate-crush) var(--translate-crush);
+  filter: var(--press-filter);
+  transition-delay: var(--crush-transition-delay, 0s);
+}
+
+@utility press-frame {
+  @apply hover:lift hover:shadow-frame-hover active:crush active:shadow-frame-active;
+}
+
+/* 面状轨道的上缘内阴影：与六套 elevation 同源的 --shadow-ink，凹槽恒比画布沉。 */
+@utility shadow-track {
+  box-shadow: var(--track-inset);
+}
+
+@utility shadow-frame {
+  box-shadow: var(--shadow-frame);
+}
+
+@utility shadow-frame-hover {
+  box-shadow: var(--shadow-frame-hover);
+}
+
+@utility shadow-frame-active {
+  box-shadow: var(--shadow-frame-active);
+}
+
+@utility shadow-frame-disabled {
+  box-shadow: var(--shadow-frame-disabled);
+}
+
+@utility shadow-block {
+  box-shadow: var(--shadow-block);
+}
+
+@utility shadow-block-hover {
+  box-shadow: var(--shadow-block-hover);
+}
+
+@utility shadow-elevated {
+  box-shadow: var(--shadow-elevated);
+}
+
+@utility shadow-hint {
+  box-shadow: var(--shadow-hint);
+}
+
+@utility shadow-surface {
+  box-shadow: var(--shadow-surface);
+}
+
+@utility shadow-checked {
+  box-shadow: var(--shadow-checked);
+}
+
+@utility shadow-unchecked {
+  box-shadow: var(--shadow-unchecked);
+}
+
+@utility focus-ring {
+  outline: var(--focus-outline);
+  outline-offset: var(--focus-offset);
+  box-shadow: var(--shadow-frame-focus);
+}
+
+@utility focus-ring-destructive {
+  outline: var(--focus-outline-destructive);
+  outline-offset: var(--focus-offset);
+  box-shadow: var(--shadow-frame-focus-destructive);
+}
+
+@utility focus-ring-inset {
+  outline: var(--focus-outline);
+  outline-offset: calc(-1 * var(--focus-offset));
+  box-shadow: var(--focus-glow-inset);
+}
+
+/* Halo lane: controls whose resting / checked state already paints an outer
+   double ring (shadow-unchecked / shadow-checked: 2px canvas gap + 2px ring,
+   0-4px of footprint in every scheme). focus-ring's box-shadow would overwrite
+   that ring, so focus only draws an outline and steps beyond the footprint —
+   the state ring and the focus ring coexist instead of trading places. */
+@utility focus-ring-halo {
+  outline: var(--focus-outline);
+  outline-offset: calc(var(--focus-offset) + 4px);
+}
+
+@utility thumb-hit {
+  &::after {
+    content: "";
+    position: absolute;
+    inset: calc(50% - var(--height-control) / 2);
+  }
+}
+
+@utility line-cap {
+  stroke-linecap: var(--stroke-cap);
+}
+
+@utility line-join {
+  stroke-linejoin: var(--stroke-join);
+}
+
+/* Typography lane: one set of utilities, scheme-owned weights / tracking /
+   quote and code recipes. No extra rhythm lives here. */
+@utility typo-h1 {
+  font-family: var(--font-sans);
+  font-size: var(--text-h1);
+  font-weight: var(--typo-title-weight, var(--font-weight-semibold));
+  line-height: var(--leading-head);
+  letter-spacing: var(--typo-title-tracking, 0em);
+}
+
+@utility typo-h2 {
+  font-family: var(--font-sans);
+  font-size: var(--text-h2);
+  font-weight: var(--typo-title-weight, var(--font-weight-semibold));
+  line-height: var(--leading-head);
+  letter-spacing: var(--typo-title-tracking, 0em);
+}
+
+@utility typo-h3 {
+  font-family: var(--font-sans);
+  font-size: var(--text-h3);
+  font-weight: var(--typo-section-weight, var(--font-weight-semibold));
+  line-height: var(--leading-head);
+  letter-spacing: var(--typo-section-tracking, 0em);
+}
+
+@utility typo-h4 {
+  font-family: var(--font-sans);
+  font-size: var(--text-h4);
+  font-weight: var(--typo-section-weight, var(--font-weight-semibold));
+  line-height: var(--leading-head);
+  letter-spacing: var(--typo-section-tracking, 0em);
+}
+
+@utility typo-h5 {
+  font-family: var(--font-sans);
+  font-size: var(--text-h5);
+  font-weight: var(--typo-section-weight, var(--font-weight-semibold));
+  line-height: var(--leading-head);
+  letter-spacing: var(--typo-section-tracking, 0em);
+}
+
+@utility typo-h6 {
+  font-family: var(--font-sans);
+  font-size: var(--text-h6);
+  font-weight: var(--typo-section-weight, var(--font-weight-semibold));
+  line-height: var(--leading-head);
+  letter-spacing: var(--typo-section-tracking, 0em);
+}
+
+@utility typo-headline {
+  font-family: var(--font-sans);
+  font-size: var(--text-headline);
+  font-weight: var(--typo-display-weight, var(--font-weight-bold));
+  line-height: var(--leading-headline);
+  letter-spacing: var(--tracking-headline);
+}
+
+@utility typo-overline {
+  font-size: var(--text-overline);
+  font-weight: var(--typo-overline-weight, var(--font-weight-medium));
+  line-height: var(--leading-label);
+  letter-spacing: var(--tracking-overline);
+  text-transform: uppercase;
+}
+
+@utility typo-kicker {
+  font-size: var(--text-kicker);
+  font-weight: var(--typo-kicker-weight, var(--font-weight-medium));
+  line-height: var(--leading-headline);
+  letter-spacing: var(--tracking-overline);
+  text-transform: uppercase;
+}
+
+@utility typo-body {
+  font-size: var(--text-base);
+  line-height: var(--leading-body);
+  color: var(--foreground);
+}
+
+@utility typo-quote {
+  line-height: var(--leading-body);
+  color: var(--foreground);
+  border-inline-start: var(--typo-quote-border, 2px solid var(--border));
+  padding-inline: var(--typo-quote-padding, 0 1rem);
+}
+
+/* 次要文字档：画布上的次级墨（说明、读数、未选中、注记）。
+   与 muted-foreground 分工明确——后者是「次要背景上的墨」，只在铺了
+   bg-muted 系的面上用；本档答的是「画布上的弱化文字」，随日 / 夜换值。
+   值走 --typo-secondary-color / -dark 两槽（机制值通道，同 --link 先例，
+   不是色板槽位，不进色板门禁）。 */
+@utility typo-secondary {
+  color: var(--typo-secondary-color, var(--foreground));
+  &:where(.dark, .dark *) {
+    color: var(--typo-secondary-color-dark, var(--typo-secondary-color, var(--foreground)));
+  }
+}
+
+@utility typo-list {
+  line-height: var(--leading-body);
+  padding-inline-start: 1.5rem;
+  &:is(ul) {
+    list-style-type: disc;
+  }
+  &:is(ol) {
+    list-style-type: decimal;
+  }
+}
+
+@utility typo-code {
+  margin: 0;
+  padding-inline: 0.375rem;
+  padding-block: 0.125rem;
+  border: var(--typo-code-border, 1px solid var(--border));
+  border-radius: var(--typo-code-radius, var(--radius-xs));
+  background-color: var(--typo-code-bg, var(--muted));
+  color: var(--typo-code-foreground, var(--muted-foreground));
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  font-weight: var(--font-weight-medium);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.25rem;
+}
+
+@utility typo-link {
+  color: var(--typo-link-color, var(--primary));
+  &:where(.dark, .dark *) {
+    color: var(--typo-link-color-dark, var(--typo-link-color, var(--primary)));
+  }
+
+  /* 导航档链接观感（blueprint ui/schemes/typography.md 链接档观感 1）：
+     静置无下划线、hover 下划线；行尾 ArrowUpRight 箭头——mask 内联 SVG，
+     ::after 是 atomic inline，不吃文字下划线。链接整体不内折行：
+     white-space: nowrap 让文本与箭头同生共死，折行时整枚链接换行。
+     React 侧站点件的文字导航经 PageNav text 变体的 link 槽单挂；toc / 侧栏等
+     壳层导航在 .typography 作用域之外，不受影响。 */
+  text-decoration-line: none;
+  &:hover {
+    text-decoration-line: underline;
+    text-underline-offset: calc(var(--spacing) * 1);
+  }
+  white-space: nowrap;
+  &::after {
+    content: "";
+    display: inline-block;
+    inline-size: calc(var(--spacing) * 3.5);
+    block-size: calc(var(--spacing) * 3.5);
+    margin-inline-start: calc(var(--spacing) * 1);
+    vertical-align: -0.125em;
+    background-color: var(--muted-foreground);
+    mask:
+      url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%3E%3Cpath%20fill='none'%20stroke='%23000'%20stroke-width='2'%20stroke-linecap='round'%20stroke-linejoin='round'%20d='M7%207h10v10'/%3E%3Cpath%20fill='none'%20stroke='%23000'%20stroke-width='2'%20stroke-linecap='round'%20stroke-linejoin='round'%20d='M7%2017%2017%207'/%3E%3C/svg%3E")
+      center / contain no-repeat;
+  }
+}
+
+/* 正文档链接观感（同蓝图链接档观感 2）：导航档全部观感 + 常显下划线——
+   长文里颜色不足以识别链接（实测：minimal 主色与正文 1.19:1、flat-minimal
+   浅色 2.14:1，均低于靠颜色可辨所需的 3:1），箭头只标终点不标起点。
+   本档唯一增量是下划线：静置即显，hover 抬高一档。 */
+@utility typo-inline-link {
+  @apply typo-link;
+  text-decoration-line: underline;
+  text-underline-offset: calc(var(--spacing) * 1);
+  &:hover {
+    text-underline-offset: calc(var(--spacing) * 2);
+  }
+}
+
+/* Kbd is a static keycap shape. Colors are given by each consumer's class
+   string: bg-muted text-muted-foreground, hover:bg-accent hover:text-accent-foreground. */
+@utility kbd {
+  display: inline-flex;
+  vertical-align: middle;
+  align-items: center;
+  justify-content: center;
+  height: calc(var(--spacing) * 5);
+  min-width: calc(var(--spacing) * 5);
+  padding-inline: calc(var(--spacing) * 2);
+  padding-block: 0;
+  border: var(--border-width-frame) solid var(--color-border);
+  border-radius: calc(var(--spacing) * 1);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  font-weight: var(--font-weight-strong);
+  line-height: calc(var(--spacing) * 4);
+  letter-spacing: var(--tracking-label);
+  box-shadow: var(--shadow-subtle);
+}
+
+/* Chip is an inline label shell: geometry, hairline and typography only.
+   Colors (bg-background text-foreground, bg-primary text-primary-foreground, ...)
+   stay in the consumer's class string, same as kbd and card. */
+@utility chip {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--spacing) * 1);
+  min-height: calc(var(--spacing) * 5);
+  padding-inline: calc(var(--spacing) * 2);
+  border: var(--border-width-control) solid var(--color-border);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-xs);
+  line-height: calc(var(--spacing) * 4);
+  white-space: nowrap;
+  text-decoration-line: none;
+}
+
+/* Card is a static card surface: structure, radius, hairline border and block
+   shadow only. Colors (bg-card / text-card-foreground) stay in the consumer's
+   class string so disabled / checked overrides keep the known bg-* cascade. */
+@utility card {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  border-radius: var(--radius-lg);
+  border: var(--border-width-frame) solid var(--color-border);
+  box-shadow: var(--shadow-block);
+}
+
+/* Clickable-card states for buttons and links sitting on a `card` surface.
+   @apply keeps every state single-source with the utilities (press-frame's
+   block-shadow sibling); variant specificity beats the card base layer. */
+@utility card-button {
+  font: inherit;
+  @apply cursor-pointer text-left motion-frame;
+  @apply hover:lift hover:shadow-block-hover focus-visible:focus-ring;
+  @apply active:crush active:shadow-frame-active;
+  @apply data-[variant=text]:bg-transparent data-[variant=text]:border-transparent data-[variant=text]:shadow-none;
+  @apply hover:data-[variant=text]:border-border;
+}
+
+/* Paper is a real sheet at physical paper size — classes only, no component.
+   Always white with black ink (mechanism values, identical in every scheme and
+   both color modes) so dark mode never reaches the printer. The size suffix
+   carries size + orientation; no suffix means portrait, the same reading as
+   `@page { size: A4 }`. Consumers swap the class to change paper, never to
+   shrink one: a sheet is a closed set of physical boxes. */
+@utility paper {
+  background-color: var(--paper-surface);
+  color: var(--paper-ink);
+  padding: calc(var(--spacing) * 8);
+  border-radius: 0;
+  box-shadow: var(--shadow-surface);
+  @media print {
+    box-shadow: none;
+  }
+}
+
+@utility paper-a3 {
+  @apply paper;
+  width: 297mm;
+  min-height: 420mm;
+}
+
+@utility paper-a3-landscape {
+  @apply paper;
+  width: 420mm;
+  min-height: 297mm;
+}
+
+@utility paper-a4 {
+  @apply paper;
+  width: 210mm;
+  min-height: 297mm;
+}
+
+@utility paper-a4-landscape {
+  @apply paper;
+  width: 297mm;
+  min-height: 210mm;
+}
+
+@utility paper-a5 {
+  @apply paper;
+  width: 148mm;
+  min-height: 210mm;
+}
+
+@utility paper-a5-landscape {
+  @apply paper;
+  width: 210mm;
+  min-height: 148mm;
+}
+
+@utility paper-b4 {
+  @apply paper;
+  width: 250mm;
+  min-height: 353mm;
+}
+
+@utility paper-b4-landscape {
+  @apply paper;
+  width: 353mm;
+  min-height: 250mm;
+}
+
+@utility paper-b5 {
+  @apply paper;
+  width: 176mm;
+  min-height: 250mm;
+}
+
+@utility paper-b5-landscape {
+  @apply paper;
+  width: 250mm;
+  min-height: 176mm;
+}
+
+@utility paper-jis-b4 {
+  @apply paper;
+  width: 257mm;
+  min-height: 364mm;
+}
+
+@utility paper-jis-b4-landscape {
+  @apply paper;
+  width: 364mm;
+  min-height: 257mm;
+}
+
+@utility paper-jis-b5 {
+  @apply paper;
+  width: 182mm;
+  min-height: 257mm;
+}
+
+@utility paper-jis-b5-landscape {
+  @apply paper;
+  width: 257mm;
+  min-height: 182mm;
+}
+
+@utility paper-letter {
+  @apply paper;
+  width: 215.9mm;
+  min-height: 279.4mm;
+}
+
+@utility paper-letter-landscape {
+  @apply paper;
+  width: 279.4mm;
+  min-height: 215.9mm;
+}
+
+@utility paper-legal {
+  @apply paper;
+  width: 215.9mm;
+  min-height: 355.6mm;
+}
+
+@utility paper-legal-landscape {
+  @apply paper;
+  width: 355.6mm;
+  min-height: 215.9mm;
+}
+
+@utility paper-tabloid {
+  @apply paper;
+  width: 279.4mm;
+  min-height: 431.8mm;
+}
+
+@utility paper-tabloid-landscape {
+  @apply paper;
+  width: 431.8mm;
+  min-height: 279.4mm;
+}
+
+/* Capsules is a segmented-cluster shell: zero-gap horizontal grid, seam rules
+   collapse child corners, container radius and shadow stay on the shell and
+   children lose their own shadow and hover lift. Colors and child faces are
+   given by each consumer's class string (e.g. outline buttons). */
+@utility capsules {
+  display: grid;
+  width: fit-content;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-frame);
+  & > * {
+    min-width: 0;
+    box-shadow: none !important;
+  }
+  & > *:hover {
+    transform: none !important;
+  }
+  & > * + * {
+    margin-inline-start: -1px;
+  }
+  & > *:not(:first-child):not(:last-child) {
+    border-radius: 0;
+  }
+  & > *:first-child:not(:last-child) {
+    border-start-end-radius: 0;
+    border-end-end-radius: 0;
+  }
+  & > *:last-child:not(:first-child) {
+    border-start-start-radius: 0;
+    border-end-start-radius: 0;
+  }
+}
+
+/* Texture family: opt-in surface patterns. Painted on ::before so the element
+   keeps the bg-* family's own background-image channel (--fill-*), and the
+   layer inherits the host radius — a card cut, an ellipse corner, a clip. Ink,
+   pitch and stroke weights are mechanism values answered in :root below: no
+   utility carries a literal colour or size. Decorative only — no semantics,
+   no interaction (see delivery references/decoration.md). */
+@utility texture-dots {
+  position: relative;
+  isolation: isolate;
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    background-image: radial-gradient(
+      circle,
+      var(--texture-ink) var(--texture-dot),
+      transparent var(--texture-dot)
+    );
+    background-size: var(--texture-pitch) var(--texture-pitch);
+  }
+}
+
+@utility texture-grid {
+  position: relative;
+  isolation: isolate;
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    background-image:
+      linear-gradient(
+        var(--texture-ink) var(--texture-line),
+        transparent var(--texture-line)
+      ),
+      linear-gradient(
+        90deg,
+        var(--texture-ink) var(--texture-line),
+        transparent var(--texture-line)
+      );
+    background-size: var(--texture-pitch) var(--texture-pitch);
+  }
+}
+
+@property --litefy-percent {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+/* Isomorphic bg-* family: solid token as background-color, fill variable as
+   background-image. --fill-* answers are scheme-owned; neon's 200% flow uses
+   the two primary-only position/size answers below. The primary family is
+   the user-set 2026-12-05 trio: --primary is the strong variant — the solid
+   lane (control-owned activation surfaces and icon-grade indicators read
+   bg-primary + text-primary-foreground) and the brand text / marker / line
+   / stroke colour; --primary-foreground pairs with the strong block. */
+@utility bg-background {
+  background-color: var(--color-background);
+  background-image: var(--fill-background, none);
+}
+
+@utility bg-disabled {
+  background-color: var(--color-disabled);
+  background-image: none;
+}
+
+@utility bg-muted {
+  background-color: var(--color-muted);
+  background-image: var(--fill-muted, none);
+}
+
+@utility bg-primary {
+  background-color: var(--color-primary);
+  background-image: var(--fill-primary, none);
+  background-size: var(--bg-primary-size, auto);
+  background-position: var(--bg-primary-position, center);
+}
+
+@utility bg-primary-hover {
+  background-color: var(--color-primary-hover);
+  background-image: var(--fill-primary-hover, none);
+  background-size: var(--bg-primary-hover-size, var(--bg-primary-size, auto));
+  background-position: var(--bg-primary-hover-position, center);
+}
+
+@utility bg-column {
+  background-color: var(--color-column);
+  background-image: var(--fill-column, none);
+}
+
+@utility bg-accent {
+  background-color: var(--color-accent);
+  background-image: var(--fill-accent, none);
+}
+
+@utility bg-destructive {
+  background-color: var(--color-destructive);
+  background-image: var(--fill-destructive, none);
+}
+
+@utility bg-destructive-hover {
+  background-color: var(--color-destructive-hover);
+  background-image: var(--fill-destructive-hover, none);
+}
+
+@utility bg-info {
+  background-color: var(--color-info);
+  background-image: var(--fill-info, none);
+}
+
+@utility bg-info-hover {
+  background-color: var(--color-info-hover);
+  background-image: var(--fill-info-hover, none);
+}
+
+@utility bg-success {
+  background-color: var(--color-success);
+  background-image: var(--fill-success, none);
+}
+
+@utility bg-success-hover {
+  background-color: var(--color-success-hover);
+  background-image: var(--fill-success-hover, none);
+}
+
+@utility bg-warning {
+  background-color: var(--color-warning);
+  background-image: var(--fill-warning, none);
+}
+
+@utility bg-warning-hover {
+  background-color: var(--color-warning-hover);
+  background-image: var(--fill-warning-hover, none);
+}
+
+/* ---------- Global base contract ---------- */
+
+@layer base {
+  /* 轨道凹槽色：从阅读画布派生固定暗端，与可自选的 muted 解耦（用户定 2026-12-10 方案 B）。
+     台阶固定：凹槽恒取画布 L − 0.09（用户定 2026-12-12），两档同一条定义 ——
+     按比例混深墨的旧写法在深画布上会塌陷（夜档 ΔL = 0.55 ×（画布 L − 0.145），
+     画布 L21% 时只剩 0.04，轨道与画布掉进同一档、细线轨道与 FloatingToc 横条隐形），
+     所以画布再深也恒有一个台阶；画布色仍由各方案自答，轨道跟着 --background 重算。
+     相对色不被支持时退回 color-mix 的旧答案（不会更差）。
+     --track-inset 是面状轨道的上缘暗影，随阴影色槽走，与六套 elevation 同源。 */
+  :root {
+    --track: color-mix(in oklab, var(--background) 88%, oklch(14.5% 0 none));
+    /* 线状轨道色：细线没有面积，凹槽在近黑画布上无论多深都读不出来，
+       所以线状轨道改「亮暗都要有台阶」——日档走画布之下的暗线（凹痕），
+       夜档走画布之上的亮线（发丝光带），日档 0.16、夜档 0.18，两档都离开画布一档（用户定 2026-12-12）。
+       面状轨道继续读 --track 的凹槽语义（进度 / 滑轨 / 开关，有面积才吃得下内阴影）。 */
+    --track-line: color-mix(in oklab, var(--background) 80%, oklch(14.5% 0 none));
+    --track-inset: inset 0 1px 2px 0 color-mix(in oklab, var(--shadow-ink, oklch(14.5% 0 none)) 30%, transparent);
+    /* 纹理层机制值：墨色从前景派生（8% 微扰，夜档随前景自动翻白），与色板槽解耦、
+       不逐案定值；刻度四案同源，消费方可按实例内联覆盖 --texture-pitch 调密度。 */
+    --texture-ink: color-mix(in oklab, var(--foreground) 8%, transparent);
+    --texture-pitch: 12px;
+    --texture-dot: 1px;
+    --texture-line: 1px;
+  }
+
+  .dark {
+    --track-line: color-mix(in oklab, var(--background) 76%, oklch(98.5% 0 none));
+  }
+
+  @supports (color: oklch(from #000 calc(l - 0.09) c h)) {
+    :root {
+      --track: oklch(from var(--background) calc(l - 0.09) c h);
+    }
+    :root:not(.dark) {
+      --track-line: oklch(from var(--background) calc(l - 0.16) c h);
+    }
+    .dark {
+      --track-line: oklch(from var(--background) calc(l + 0.18) c h);
+    }
+  }
+
+  *,
+  ::before,
+  ::after,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--border);
+  }
+
+  html {
+    font-family: var(--font-sans);
+  }
+
+  /* Classic always-on scrollbars. Standard scrollbar-* properties are kept in
+     the Firefox lane only: setting them non-initially makes Chromium drop the
+     webkit sizing and fall back to overlay scrollbars. */
+  *::-webkit-scrollbar {
+    width: var(--scrollbar-size, 6px);
+    height: var(--scrollbar-size, 6px);
+  }
+
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: var(--fill-column, var(--border));
+    border: var(--scrollbar-thumb-border, 0);
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--fill-column-hover, var(--muted-foreground));
+  }
+
+  ::-webkit-scrollbar-button {
+    display: none;
+    width: 0;
+    height: 0;
+  }
+
+  ::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+
+  @-moz-document url-prefix("") {
+    * {
+      scrollbar-width: thin;
+      scrollbar-color: var(--scrollbar-color, var(--border)) transparent;
+    }
+  }
+
+  /* Password reveal is the library's answer, never the browser's: Edge paints
+     its own eye inside password inputs (::-ms-reveal), which collides with the
+     one-character OTP slot boxes and duplicates Password's own toggle. Blueprint
+     ui/schemes/base.md 职责 8. */
+  input[type="password"]::-ms-reveal {
+    display: none;
+  }
+
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
+  }
+
+  @scope (.typography) to (.not-typography) {
+    h1 {
+      @apply typo-h1;
+    }
+
+    h2 {
+      @apply typo-h2;
+    }
+
+    h3 {
+      @apply typo-h3;
+    }
+
+    h4 {
+      @apply typo-h4;
+    }
+
+    h5 {
+      @apply typo-h5;
+    }
+
+    h6 {
+      @apply typo-h6;
+    }
+
+    p {
+      @apply typo-body;
+    }
+
+    ul,
+    ol {
+      @apply typo-list;
+    }
+
+    blockquote {
+      @apply typo-quote;
+    }
+
+    code {
+      @apply typo-code;
+    }
+
+    pre code {
+      padding: 0;
+      border: 0;
+      border-radius: 0;
+      background-color: transparent;
+      font-size: inherit;
+      line-height: inherit;
+      color: inherit;
+    }
+
+    a {
+      @apply typo-inline-link;
+    }
+  }
+}
+
+@keyframes swipe-hint-nudge {
+  0%,
+  8% {
+    translate: 0 0;
+  }
+  20%,
+  30% {
+    translate: calc(var(--hint-nudge-x, -4px) / 2) 0;
+  }
+  50%,
+  58% {
+    translate: var(--hint-nudge-x, -4px) 0;
+  }
+  70%,
+  80% {
+    translate: calc(var(--hint-nudge-x, -4px) / 2) 0;
+  }
+  100% {
+    translate: 0 0;
+  }
+}
+
+@media print {
+  :root {
+    color-scheme: light;
+  }
+}

@@ -105,14 +105,14 @@ export const HOTSPOTS: Hotspot[] = [
   },
   {
     id: 'end',
-    label: '联系我',
+    label: '技术集入口',
     pos: [782, 250],
     station: 'S6',
     overlay: 'card:end',
     theme: '#f06ba8',
     card: {
-      title: '联系我 · 占位',
-      text: '将展示：邮箱 / GitHub / litefy.top，以及「回到简历版」按钮。',
+      title: '从这里回到技术集',
+      text: '技术集主页有五个作品的索引、构建轨迹与技术栈；组件库文档站在 litefy.top。',
     },
   },
 ]

@@ -1,6 +1,5 @@
 'use client'
 
-import Link from 'next/link'
 import { type StationId } from '@/content/stations'
 import MiniMap from './MiniMap'
 
@@ -19,7 +18,7 @@ interface Props {
   hideSceneLinks?: boolean
 }
 
-// HUD：右上「版式切换器」（简历 / 沙盘 / 3D 三段选择，当前项高亮）+ 左下首次提示；
+// HUD：右上「版式切换器」（技术集 / 沙盘 两段选择，当前项高亮）+ 左下首次提示；
 // 2.5D/3D 都不在顶部挂站位名 chip。
 // 2.5D navMode='none'：无底部导航条，区域名/动线由场景地面标识与热点承担；
 // 3D navMode='map'：右下角小地图（整间房/走廊可点），返回上一站位的入口在画面底部。
@@ -41,19 +40,20 @@ export default function HUD({
           Code<em>Corridor</em> · Studio
         </div>
         <nav className="hud-switch" aria-label="版式切换">
-          <Link href="/" className={mode === 'resume' ? 'cur' : ''} aria-current={mode === 'resume' ? 'page' : undefined}>
-            简历
-          </Link>
+          {/* 用原生 <a> 而不是 Link：整页回到主页，才能卸掉展厅的 globals.css，避免旧通用类名压住主页的 Litefy 工具类。 */}
+          <a href="/" className={mode === 'resume' ? 'cur' : ''} aria-current={mode === 'resume' ? 'page' : undefined}>
+            技术集
+          </a>
           {!hideSceneLinks && (
-            <Link href="/studio/" className={mode === 'iso' ? 'cur' : ''} aria-current={mode === 'iso' ? 'page' : undefined}>
+            <a href="/studio/" className={mode === 'iso' ? 'cur' : ''} aria-current={mode === 'iso' ? 'page' : undefined}>
               沙盘
-            </Link>
+            </a>
           )}
         </nav>
       </div>
 
       {slow && (
-        <div className="hud-banner">检测到网络较慢或设备内存有限，体验可能卡顿 · 完整内容在标准版，随时可返回</div>
+        <div className="hud-banner">检测到网络较慢或设备内存有限，体验可能卡顿 · 完整索引在技术集主页，随时可返回</div>
       )}
 
       {navMode === 'map' && <MiniMap current={current} visited={visited} onNavigate={onNavigate} />}

@@ -80,7 +80,7 @@ export default function Studio3DApp() {
     }
   }, [])
 
-  // 移动端：提示原因并跳回标准简历版（3D 展厅同样不支持鼠标视角操作）
+  // 移动端：提示原因并跳回技术集主页（3D 展厅同样不支持鼠标视角操作）
   useEffect(() => {
     if (!cap.mobile) return
     const t = window.setTimeout(() => window.location.replace('/'), 3500)
@@ -92,9 +92,9 @@ export default function Studio3DApp() {
       <div className="studio-root">
         <div className="studio-degraded">
           <h2>该页面暂不支持移动端</h2>
-          <p>出于性能与交互原因，移动端不提供展厅动画，正在为你跳转到标准简历版…</p>
+          <p>出于性能与交互原因，移动端不提供展厅动画，正在为你跳转到技术集主页…</p>
           <a className="btn btn-primary" href="/">
-            立即前往简历
+            立即前往技术集
           </a>
         </div>
       </div>
@@ -106,13 +106,13 @@ export default function Studio3DApp() {
       <div className="studio-root">
         <div className="studio-degraded">
           <h2>当前设备暂不支持 3D 展厅</h2>
-          <p>可以试试轻量的 2.5D 等距展厅，或直接浏览完整简历～</p>
+          <p>可以试试轻量的 2.5D 等距展厅，或直接浏览技术集主页～</p>
           <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', justifyContent: 'center' }}>
             <a className="btn btn-primary" href="/studio/">
               进入 2.5D 展厅
             </a>
             <a className="btn" href="/">
-              返回标准简历版
+              返回技术集
             </a>
           </div>
         </div>
@@ -160,3 +160,4 @@ export default function Studio3DApp() {
     </div>
   )
 }
+

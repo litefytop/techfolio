@@ -2,9 +2,8 @@
 
 import { SITE } from '@/content/site'
 
-// 个人资料卡（导览员点击后的即时浮层）：
-// 只展示职业定位 + 技术关键词 + 联系方式，不含真实姓名 / 经历时间线 / 公司名——
-// 用户要求个人信息不上网，完整简历在求职软件单独投递（见 studio-blueprint §4）。
+// 导览员资料卡：只展示职业定位 + 技术关键词 + 组件库文档站。
+// 用户要求个人隐私不上网——这里没有姓名、邮箱、微信、雇主与经历时间线。
 
 export default function ProfileOverlay({ onClose }: { onClose: () => void }) {
   return (
@@ -19,7 +18,7 @@ export default function ProfileOverlay({ onClose }: { onClose: () => void }) {
       >
         <div className="overlay-head">
           <div>
-            <h3>你好，我是这里的作者</h3>
+            <h3>你好，我是这条走廊的作者</h3>
             <div className="overlay-sub">{SITE.role} · {SITE.headline}</div>
           </div>
           <div className="overlay-actions">
@@ -36,14 +35,14 @@ export default function ProfileOverlay({ onClose }: { onClose: () => void }) {
               <span className="profile-tag" key={k}>{k}</span>
             ))}
           </div>
-          <div className="profile-section-title">联系方式</div>
+          <div className="profile-section-title">公开入口</div>
           <div className="profile-contact">
-            <a href={`mailto:${SITE.contact.email}`}>邮箱 · {SITE.contact.email}</a>
-            <a href={SITE.contact.github} target="_blank" rel="noreferrer">GitHub ↗</a>
-            <a href={SITE.contact.litefy} target="_blank" rel="noreferrer">litefy.top ↗</a>
-            <span>微信 · {SITE.contact.wechat}</span>
+            <a href={SITE.links.litefy} target="_blank" rel="noreferrer">litefy.top · 组件库文档站 ↗</a>
+            <a href="/">回到技术集主页</a>
           </div>
-          <p className="profile-hint">完整简历（含工作经历）在求职软件单独投递；这里只留可公开的技术画像与联系方式。</p>
+          <p className="profile-hint">
+            本站是公开技术集：不放姓名、邮箱、微信与雇主信息。想交流技术，可以从组件库文档站找到入口。
+          </p>
         </div>
       </div>
     </div>

@@ -30,10 +30,11 @@ const ROT_SPEED = 1.55
 const HOME_X = 7
 const HOME_Z = 12.8
 
-// 初始机位：target = 人物家位上半身，东南斜俯视偏移
-function initialView() {
-  const target = new THREE.Vector3(HOME_X, 1.2, HOME_Z)
-  const dist = 18
+// 初始机位：target = 人物家位上半身，东南斜俯视偏移。
+// 深链（/?station=S5）时 target 直接落在该房间中心，并把距离收近，落地就是房间视角。
+function initialView(focus?: [number, number]) {
+  const target = new THREE.Vector3(focus ? focus[0] : HOME_X, 1.2, focus ? focus[1] : HOME_Z)
+  const dist = focus ? 12 : 18
   const offset = new THREE.Vector3(0.34, 0.82, 0.62).normalize().multiplyScalar(dist)
   return { pos: target.clone().add(offset), target }
 }
@@ -164,12 +165,14 @@ function FadeWalls({ wallsRef }: { wallsRef: React.MutableRefObject<THREE.Mesh[]
 export default function Scene({
   station,
   guideGoal,
+  focus,
   onGroundClick,
   onActivate,
   onExit,
 }: {
   station: StationId
   guideGoal: [number, number] // 导览员自由寻路目标（世界米坐标），由 SandboxApp 管理
+  focus?: [number, number] // 深链落点（世界米坐标）：首帧相机直接对准该房间
   onGroundClick: (x: number, z: number) => void // 点地面任意处 → 走到该精确点
   onActivate: (h: import('@/content/hotspots').Hotspot) => void
   onExit?: () => void
@@ -178,7 +181,7 @@ export default function Scene({
   const guideRef = useRef<THREE.Group | null>(null)
   const wallsRef = useRef<THREE.Mesh[]>([])
 
-  const initial = useMemo(() => initialView(), [])
+  const initial = useMemo(() => initialView(focus), [focus])
 
   return (
     <Canvas

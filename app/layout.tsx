@@ -1,12 +1,13 @@
 import type { Metadata, Viewport } from 'next'
-import './globals.css'
 
-// SEO（蓝图 01.7 · 占位待真实姓名/资料替换）
+// 根布局只负责文档骨架与元信息。
+// 两套样式各自在自己的路由段加载：主页 = app/site.css（Tailwind + Litefy），
+// /studio 与 /studio3d = app/globals.css（展厅的未分层样式），避免通用类名互相覆盖。
 export const metadata: Metadata = {
-  title: 'CodeCorridor · 【你的名字】｜前端工程师 · 组件库 · 医疗信息化（HL7/DICOM）',
+  title: 'CODE CORRIDOR · 个人技术集｜组件库 · 运维平台 · 医疗信息化',
   description:
-    '个人技术作品集：自研组件库 Litefy UI（litefy.top）、内网运维平台 ops-web（SNMP 多厂商监控）、' +
-    'LIS 检验服务（HL7）、PACS 影像服务（DICOM），配套 Tauri 桌面客户端；3D 创意展厅基于 Three.js/R3F。',
+    '一条走廊，五间房：自研组件库 Litefy UI（litefy.top）、内网运维平台 ops-web（SNMP 多厂商监控）、' +
+    'PACS 影像服务（DICOM）、LIS 检验服务（HL7）与体检数据聚合；还有一座可以走进去的 3D 沙盘。不放个人隐私，只放技术切片。',
 }
 
 export const viewport: Viewport = {
@@ -17,7 +18,15 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="zh-CN">
+    <html lang="zh-CN" data-brand="indigo" suppressHydrationWarning>
+      <head>
+        {/* 在首帧前恢复主题，避免暗色偏好下先闪一下亮色。 */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{if(localStorage.getItem('cc-theme')==='dark')document.documentElement.classList.add('dark')}catch(e){}`,
+          }}
+        />
+      </head>
       <body>{children}</body>
     </html>
   )

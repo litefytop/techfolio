@@ -1,7 +1,6 @@
 'use client'
 
 import { useEffect } from 'react'
-import { SITE } from '@/content/site'
 import { projectById, type ProjectId } from '@/content/projects'
 import type { Hotspot } from '@/content/hotspots'
 import ProjectScreen from './ProjectScreen'
@@ -72,9 +71,9 @@ export default function OverlayHost({ active, onClose }: Props) {
             <p>{active.card!.text}</p>
             {ref === 'card:end' && (
               <div style={{ marginTop: 16, display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap' }}>
-                <span className="overlay-sub">邮箱 {SITE.contact.email}（占位） · GitHub {SITE.contact.github}（占位）</span>
+                <span className="overlay-sub">完整索引在技术集主页 · 组件库文档站 litefy.top</span>
                 <a className="btn btn-primary btn-sm" href="/">
-                  回到标准简历版
+                  回到技术集
                 </a>
               </div>
             )}

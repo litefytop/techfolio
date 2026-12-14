@@ -111,9 +111,9 @@ export default function IsoStudioApp() {
       <div className="studio-root">
         <div className="studio-degraded">
           <h2>当前设备暂时不支持展厅动画</h2>
-          <p>完整简历内容都在标准版里，一个不少～</p>
+          <p>完整技术索引都在技术集主页里，一个不少～</p>
           <a className="btn btn-primary" href="/">
-            返回标准简历版
+            返回技术集
           </a>
         </div>
       </div>
@@ -156,3 +156,4 @@ export default function IsoStudioApp() {
     </div>
   )
 }
+

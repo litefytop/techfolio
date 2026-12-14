@@ -1,25 +1,21 @@
-// 站点级信息（单一数据源 · 占位）
-// 【占位】姓名、联系方式等待真实资料后替换；见 docs/00-overview.md M0 资料清单
+// 站点级信息（单一数据源）
+// 原则：这是公开的技术集。姓名、联系方式、雇主、客户与真实业务数据一律不上网；
+// 展厅浮层只读 role / headline / intro / keywords 这类可公开的技术画像。
 
 export const SITE = {
-  name: 'CodeCorridor',
-  owner: '【你的名字】', // 占位
+  brand: 'CodeCorridor',
+  wordmark: 'CODE CORRIDOR',
+  title: '技术集',
   role: '前端 / 全栈工程师',
-  headline: '关注组件库建设与医疗信息化系统集成',
-  keywords: ['Litefy UI', 'ops-web', 'SNMP', 'HL7', 'DICOM', 'LIS', 'PACS', 'Tauri', 'Three.js'],
+  headline: '把系统做成别人用得起来的东西',
   intro:
-    '我做“别人用得起来的东西”：自研组件库 Litefy UI（litefy.top）支撑内部运维平台 ops-web；' +
-    '为医院检验科与放射科构建 LIS / PACS 服务，打通 HL7 与 DICOM 协议、与商用 HIS 联动，并以 Tauri 交付桌面客户端。',
-  contact: {
-    email: 'todo@example.com', // 占位：求职专用邮箱（与日常邮箱隔离）
-    github: 'https://github.com/your-name', // 占位：GitHub
+    '自研组件库 Litefy UI 撑起内网运维平台；医疗侧是另一条链路：' +
+    '检验科的 HL7 报文、放射科的 DICOM 影像、体检中心的数据聚合，落在同一套服务端与共享客户端底座上。' +
+    '这里放可公开的技术切片，以及一座按真实动线搭起来的 3D \u2060沙\u2060盘。',
+  keywords: ['Litefy UI', 'ops-web', 'SNMP', 'HL7', 'DICOM', 'LIS', 'PACS', 'Tauri', 'Three.js'],
+  links: {
     litefy: 'https://litefy.top',
-    wechat: '【你的微信号】', // 占位：微信号（纯文本展示，不做外链）
+    studio: '/studio/',
   },
-  experience: [
-    // 占位：工作经历时间线
-    { period: '20XX – 至今', title: '【公司/单位占位】', desc: '负责 XXX 系统（占位一句话），与下方四个项目的对应关系待补充。' },
-    { period: '20XX – 20XX', title: '【公司/单位占位】', desc: '负责 XXX 系统（占位一句话）。' },
-    { period: '20XX – 20XX', title: '【学校占位】', desc: '专业（占位）。' },
-  ],
+  privacy: '本站是公开技术集：不放姓名、联系方式、雇主与客户信息，展示数据均已脱敏。',
 } as const

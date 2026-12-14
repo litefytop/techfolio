@@ -17,7 +17,7 @@ export default function Studio3DPage() {
         <p>
           没有自动跳转？<a href="/studio/" style={{ color: '#8b7cff', fontWeight: 600 }}>手动进入沙盘 →</a>
           {' · '}
-          <a href="/" style={{ color: '#8b7cff', fontWeight: 600 }}>回到标准简历版</a>
+          <a href="/" style={{ color: '#8b7cff', fontWeight: 600 }}>回到技术集主页</a>
         </p>
       </div>
     </div>

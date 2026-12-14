@@ -14,13 +14,13 @@ const SandboxApp: ComponentType = dynamicImport(() => import('@/components/studi
         <div className="spin" />
         <p>正在进入展厅…</p>
         <p>
-          <a href="/" style={{ color: '#8b7cff', fontWeight: 600 }}>回到标准简历版</a>
+          <a href="/" style={{ color: '#8b7cff', fontWeight: 600 }}>回到技术集</a>
         </p>
       </div>
       <noscript>
         <div className="noscript-tip">
-          展厅需要启用 JavaScript。完整简历内容都在
-          <a href="/" style={{ color: '#8b7cff', fontWeight: 600, margin: '0 6px' }}>标准简历版</a>里，一个不少。
+          展厅需要启用 JavaScript。完整索引都在
+          <a href="/" style={{ color: '#8b7cff', fontWeight: 600, margin: '0 6px' }}>技术集主页</a>里，一个不少。
         </div>
       </noscript>
     </div>

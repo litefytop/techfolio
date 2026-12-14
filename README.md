@@ -1,68 +1,65 @@
-# CodeCorridor
+# CodeCorridor · 个人技术集
 
-双模式个人技术作品集：**标准简历版 `/`**（信息完整主载体）+ **2.5D 等距展厅 `/studio`**（主候选）+ **3D 展厅 `/studio3d`**（对比候选），两版并存供对比后二选一（取舍分析见 `docs/05`；2D 俯视版已移除，其地图职责由 3D 展厅右下角小地图承担）。
+公开的技术切片：一条走廊、五间房，以及一座可以走进去的 3D 沙盘。
+个人隐私（姓名、联系方式、雇主、客户）一律不上网；展厅里的设备型号、报文与影像均已脱敏。
 
-> 蓝图与设计文档见 `docs/00~05`：总览 / 标准版 / 3D 展厅 / 浮层与内容 / 技术架构 / 版本对比。
-> 当前状态：**骨架完成**——双展厅全链路可跑通，业务内容均为占位。
+- **`/` 技术集主页**：作品索引、走廊导览、构建轨迹、技术栈、关于本站；UI 全部来自自研组件库 **Litefy UI**（minimal 皮肤 + indigo 品牌色）。
+- **`/studio` 3D 沙盘**：three.js / R3F，五间房 + 一条走廊；点地面、点电脑、点房间均可导航，右下角小地图跳站。支持深链 `?station=S3`（S1 走廊电视 / S3 机房 / S4 DR / S5 检验科 / S7 体检中心）。
+- **`/studio3d`**：早期的 3D 实验路由，保留兼容。
 
 ## 快速开始
 
 ```bash
 npm install
-npm run dev      # 开发：http://localhost:3000
+npm run dev      # http://localhost:3000
 npm run build    # 静态导出 → out/
 ```
 
-`out/` 为纯静态产物（`output: 'export'`），可直接部署 Cloudflare Pages 免费层（无需适配器）。
+`out/` 为纯静态产物（`output: 'export'`），可直接部署到 Cloudflare Pages 免费层。
 
 ## 技术栈
 
-Next.js 16（App Router · 静态导出）· React 19 · TypeScript · 全局 CSS（token 化）。
-2.5D 展厅零第三方依赖；three + @react-three/fiber + drei 仅在 `/studio3d` 独立 chunk，`/` 与 `/studio` 首屏均不含 three（已验证）。
+Next.js 16（App Router · 静态导出 · Turbopack）· React 19 · TypeScript · Tailwind CSS 4 + Litefy UI · three + @react-three/fiber（只在 `/studio` 的 chunk 里）。
 
 ## 目录
 
 ```
-app/                    # 路由：/ · /studio（2.5D 主候选） · /studio3d（3D 对比）
-content/                # 单一数据源（蓝图 04.3）：projects / site / hotspots（热点元数据）
-                        #   stations（2.5D 站位）/ stations3d + hotspots3d（3D 几何补充）
-components/resume/      # 标准版区块（Nav/Hero/Skills/Projects/Experience/Contact/StudioCTA）
-components/studio/      # 2.5D 展厅：IsoStudioApp + iso.ts + IsoPlan（等距沙盘）/ hud（含 MiniMap）/ overlay
-components/studio3d/    # 3D 展厅：Studio3DApp / Scene + scene 场景（toon 卡通）/ 热点
-lib/capability.ts       # 能力预检（CTA 与两版展厅首帧共用）
-public/assets/          # 资产占位（GLB/录屏/poster 清单见 04.5，当前为空）
+app/page.tsx                  # 技术集主页（SSG）
+app/site.css                  # 主页样式入口：Tailwind + Litefy（base.css → minimal/index.css）
+components/site/              # 主页区块：Header / Section / CorridorMap / WorkCard / Timeline / Stack / Footer
+ui/litefy/                    # Litefy UI 源码分发：components / skins / styles / utils（由 CLI 维护）
+litefy.json                   # Litefy 安装清单与路径（components/services/skins/styles/utils）
+content/shelf.ts              # 主页编排：五个房间、构建轨迹、技术栈、关于本站
+content/site.ts               # 站点级信息（只保留可公开的技术画像）
+app/studio/, app/studio3d/    # 展厅路由；globals.css 在各自的 layout 里加载
+components/studio/            # 3D 沙盘：Scene / Guide / Furniture / HUD / 浮层
+content/projects.ts           # 五个作品单一数据源（主页卡片、沙盘屏幕、浮层共用）
 ```
 
-## 已实现（骨架）
+## Litefy UI
 
-- 标准版全部区块 + 文案结构（个人信息占位），锚点与浮层互通；CTA 提供 3D 对比入口
-- **2.5D 等距展厅（主候选）**：SVG 等距沙盘（菱形底板 + 全高背墙/矮墙前景 + 立体道具），站位驱动平移缩放镜头，CSS 动画
-- **3D 展厅**：走廊 + 3 独立房间（明亮卡通风：toon 三阶色阶）白盒场景，定点轨道相机（站位阻尼飞行 + 限幅环绕/缩放，无 WASD）
-- 站位/热点数据全部在 `content/`，两版共用 S0~S6 站位 id 与热点元数据；已访问 ✓；两版布局已定稿对齐（走廊中段 Litefy UI · 机房西 / PACS·DR 中 / LIS 东）
-- 3D 版导航：右下角小地图（只标注走廊/机房/DR室/检验科四区域，站位点点击飞行，当前站位脉冲高亮、已访问绿点）+ 站位历史栈返回（按钮 / Backspace 键）；2.5D 为底部导航条；HUD 顶部仅「返回简历版」
-- HTML 浮层：iframe 型（Litefy）与内容型（ops-web/LIS/PACS）占位 + 小浮层卡；ESC/遮罩/按钮三通道关闭
-- 能力预检与降级：3D 无 WebGL → 降级页（可转 2.5D）；网络/内存为提示性参考
-- 3D 氛围动画：离心机自转、检查床升降、机柜 LED 轮闪、电视 Litefy 轮播（CanvasTexture 占位）
+组件按需安装（源码分发，不是 npm 运行时依赖）：
 
-## 占位清单（下一步填充）
+```bash
+npx litefy@latest add button separator timeline list
+```
 
-| 项 | 位置 |
-| --- | --- |
-| 姓名 / 经历 / 联系方式 | `content/site.ts` |
-| 四个项目文案与链接（GitHub） | `content/projects.ts` |
-| 浮层真实内容（概览/架构图/代码分片/难点/录屏） | 蓝图 `03` → `components/studio/overlay/` |
-| 四段录屏 + poster（脱敏） | 2D/2.5D：替换平面图屏幕占位；3D：替换 `Screen` 占位为 `useVideoTexture` |
-| 关键道具低模 GLB（仅 3D 版需要） | `public/assets/glb`（清单 `04.5.1`） |
-| litefy.top iframe 实测（X-Frame-Options） | 上线前验证，决定浮层主路径 |
-| 双版本对比定稿 | 按 `docs/05` 收尾清单三选一 |
+主页当前用到的：`Button / Separator / Timeline / List` + `buttonVariants`、`card` / `chip` / 排版工具类。
 
-## 降级路径
+两条踩过的坑，已在本项目里规避：
 
-2D / 2.5D 展厅无硬性环境要求；3D 无 WebGL → 降级视图（可转 2.5D 或回简历版）。完整内容始终在标准版（蓝图 04.6）。
+1. **样式隔离**：主页只加载 `app/site.css`（Tailwind + Litefy）；展厅只在自己的 layout 加载 `app/globals.css`。旧全局样式里有 `.block { padding: 56px 0 }`，会压过 Litefy `List` 标题上的 `block`，曾把每行撑到 157px。
+2. **品牌色作用域**：`data-brand="indigo"` 必须挂在 `<html>` 上。Litefy 在 `:root` 里把 `--color-primary` 解析成 `var(--primary)`，挂在页面包裹层不会影响 `bg-primary`。
+
+## 内容边界
+
+- 主页与展厅都不含姓名、邮箱、微信、雇主、客户与经历年表。
+- 无统计埋点、无第三方追踪、无登录；页面在构建期生成，访问时不向分析服务发请求。
 
 内容由AI生成
 
 ---
+
 AIGC:
   Label: "1"
   ContentProducer: 001191340100MA8QP9WJ5400000

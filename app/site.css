@@ -1,0 +1,35 @@
+/* 技术集主页样式入口（只被 / 路由引用）
+   顺序：Tailwind 4（主题 + 工具类）→ Litefy 共享基底 base.css → minimal 方案 index.css。
+   /studio 继续使用 app/globals.css，本文件不参与展厅路由的构建，两套 token 互不覆盖。 */
+
+@import "tailwindcss";
+@import "../ui/litefy/styles/base.css";
+@import "../ui/litefy/styles/index.css";
+
+/* 开发者决定：
+   1) 方案默认的 Gill Sans 在中文环境回退不可控，换成中英混排的字体栈；
+   2) mono 栈补上中文字体，否则中文会掉到 12px 点阵的 generic monospace（白字在彩色底上缺笔画）。
+   拉丁字母仍然走等宽，中文走系统黑体。 */
+@theme {
+  --font-sans: "Inter", "Segoe UI", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif;
+  --font-mono: "Cascadia Mono", "SFMono-Regular", "Menlo", "Consolas", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", monospace;
+}
+
+/* 展厅的 globals.css 里有未分层的 body 规则，会压过 Litefy 的分层基底；
+   这里用同样未分层的声明把画布、字色与字体交还给方案 token。 */
+html,
+body {
+  margin: 0;
+  background-color: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+/* 主页里的分节锚点避开吸顶导航（64px + 呼吸位）。 */
+.site-section {
+  scroll-margin-top: 5rem;
+}

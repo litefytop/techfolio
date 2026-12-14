@@ -1,0 +1,35 @@
+# Overlays
+
+Placement rule first: document flow is the default. A modal interrupts a task the user must finish or abandon (destructive confirm, login, command palette); a popover is for controls in persistent compact chrome that apply immediately and globally. "Many options" is never a reason to open a modal.
+
+## Dialog
+
+- Base modal with a built-in focus scope, `Esc` to close and an inert background.
+- Imperative methods `dialog.success` / `.error` / `.warning` / `.info` create and destroy their own instances — use them for short confirmations instead of composing a Dialog in the page.
+
+## Drawer
+
+- Slides in from the right by default; without `drag` there is no drag handle.
+- `drag` adds the edge handle and resizes the drawer — handle and sizing are built in, no extra wiring.
+
+## Popover
+
+- The base part: `trigger` opens a panel whose content is entirely yours. It is not a menu.
+
+## Tooltip
+
+- Basic hint on hover or focus. Text-only hints, no interactive content inside.
+
+## DropdownMenu
+
+- Popover + Menu composition; the CLI resolves the dependency on install.
+- The compact-chrome pattern: one trigger holding a cluster of settings (appearance, motion, palette) instead of spreading them across the bar.
+
+## ContextMenu
+
+- Mount `<ContextMenuHost />` once and spread `useContextMenuTrigger()` props on the trigger area; right click or long press opens the menu.
+
+## Command
+
+- Dialog-style command palette: typing filters the list and `Enter` runs the hit command and closes the panel.
+- `disabled` only blocks the button that opens the panel; entries inside keep their own behavior.

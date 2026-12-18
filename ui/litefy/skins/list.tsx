@@ -20,7 +20,7 @@ const itemClasses = [
     "data-[layout=card]:flex-col data-[layout=card]:gap-3",
   ),
   /* @__PURE__ */ cn(
-    "data-[surface=card]:rounded-lg data-[surface=card]:bg-card data-[surface=card]:text-card-foreground",
+    "data-[surface=card]:rounded-lg data-[surface=card]:bg-card data-[surface=card]:text-card-fg",
     "data-[surface=card]:border-frame data-[surface=card]:border-border data-[surface=card]:shadow-block data-[surface=card]:p-4",
   ),
   /* @__PURE__ */ cn(

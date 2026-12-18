@@ -9,3 +9,6 @@ next-env.d.ts
 # misc
 *.log
 .DS_Store
+
+# env（本地覆盖用，不提交）
+.env*.local

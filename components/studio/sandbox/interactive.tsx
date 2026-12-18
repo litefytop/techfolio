@@ -8,7 +8,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react'
 import * as THREE from 'three'
-import { useThree } from '@react-three/fiber'
+import { useThree, type ThreeEvent } from '@react-three/fiber'
 import { hotspotById, type Hotspot } from '@/content/hotspots'
 
 // 点击判定阈值（px）：pointerdown→pointerup 位移 ≤ 此值才算点击。
@@ -44,21 +44,33 @@ function ringTexture(): THREE.CanvasTexture {
 
 /**
  * 可点物包装：拖动不算点击（R3F e.delta > 5）；光标变手型；表面荧光 + 地面光圈。
+ * 命中范围 = 本体 mesh + 隐形包围盒（hitBox）+ 贴地光圈（2026-12-16 用户定：判定与高亮区域一样大，
+ * 不再只靠细架子本体命中）；三者都在 group 内，命中任意一处即激活。
+ * lowPriority（导览员）：同一指针同时命中其他可点物时让位（不弹资料卡、不拦截事件），
+ *   只有单独点中人物/光圈才响应——解决人物挡在书架/电脑前抢点击的冲突。
  */
 export function Interactive({
   hotspotId,
   onActivate,
   children,
+  lowPriority = false,
+  hitBox = true,
 }: {
   hotspotId: string
   onActivate: (h: Hotspot) => void
   children: React.ReactNode
+  /** 低优先级：与其他可点物一起被命中时让位 */
+  lowPriority?: boolean
+  /** 生成与包围盒等大的隐形命中盒（静态物默认开）；导览员关闭（本体 + 光圈足够，避免挡住走路点击） */
+  hitBox?: boolean
 }) {
   const hs = hotspotById(hotspotId)
   const cursor = useCursor()
+  const scene = useThree((s) => s.scene)
   const group = useRef<THREE.Group>(null)
   const ring = useMemo(() => ringTexture(), [])
   const [disc, setDisc] = useState<{ x: number; z: number; r: number } | null>(null)
+  const [hit, setHit] = useState<{ c: [number, number, number]; s: [number, number, number] } | null>(null)
 
   useEffect(() => {
     const g = group.current
@@ -78,22 +90,52 @@ export function Interactive({
         mat.emissiveIntensity = 0.3
       }
     })
-    // 光圈按整组包围盒自动定位/定尺寸（贴地，圆心在物体中心）
+    // 光圈/命中盒用相对 group 的局部坐标（导览员的 Interactive 在移动 group 内，
+    // 直接用 Box3 的世界坐标会双重偏移、且人物走动后不跟随）
+    // 关键时序：本 effect 跑在 R3F 首帧渲染之前，此时整棵树的 matrixWorld 还是 identity，
+    // 而 Box3.setFromObject 只更新自身不更新父链——挂在移动 group 内的物体（导览员）
+    // 量出的 center 实为局部坐标，与强制刷新后的 origin 相减就得到“负挂载坐标”的错位偏移，
+    // 光圈随人物平移时表现为反向漂移、和人分离。先整树刷一遍世界矩阵再量，包围盒与 origin 才同基准。
+    scene.updateMatrixWorld(true)
     const box = new THREE.Box3().setFromObject(g)
     const size = box.getSize(new THREE.Vector3())
     const center = box.getCenter(new THREE.Vector3())
+    const origin = g.getWorldPosition(new THREE.Vector3())
     setDisc({
-      x: center.x,
-      z: center.z,
+      x: center.x - origin.x,
+      z: center.z - origin.z,
       r: Math.max(size.x, size.z) * 0.78 + 0.25,
     })
-  }, [hs.theme])
+    if (hitBox && size.x > 0 && size.y > 0 && size.z > 0) {
+      setHit({
+        c: [center.x - origin.x, center.y - origin.y, center.z - origin.z],
+        s: [size.x, size.y, size.z],
+      })
+    }
+  }, [hs.theme, hitBox])
+
+  // 低优先级让位：本次指针命中列表里若存在其他可点物（向上找 userData.__hotspotId），
+  // 人物就不响应也不拦截——事件继续派发给更远的可点物，由它激活
+  const shouldYield = (e: ThreeEvent<MouseEvent>) => {
+    if (!lowPriority) return false
+    return e.intersections.some((it) => {
+      let o: THREE.Object3D | null = it.object
+      while (o) {
+        const u = o.userData as { __hotspotId?: string }
+        if (u.__hotspotId && u.__hotspotId !== hotspotId) return true
+        o = o.parent
+      }
+      return false
+    })
+  }
 
   return (
     <group
       ref={group}
+      userData={{ __hotspotId: hotspotId }}
       onClick={(e) => {
         if (e.delta > CLICK_SLOP) return // 拖动，不算点击
+        if (shouldYield(e)) return
         e.stopPropagation()
         onActivate(hs)
       }}
@@ -104,9 +146,16 @@ export function Interactive({
       onPointerOut={() => cursor('default')}
     >
       {children}
+      {/* 隐形命中盒：完全透明但参与射线，把判定范围补齐到包围盒 */}
+      {hit && (
+        <mesh position={hit.c}>
+          <boxGeometry args={hit.s} />
+          <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+        </mesh>
+      )}
       {disc && (
-        <mesh position={[disc.x, 0.045, disc.z]} rotation={[-Math.PI / 2, 0, 0]} raycast={() => null}>
-          <planeGeometry args={[disc.r * 2, disc.r * 2]} />
+        <mesh position={[disc.x, 0.045, disc.z]} rotation={[-Math.PI / 2, 0, 0]}>
+          <circleGeometry args={[disc.r, 40]} />
           <meshBasicMaterial
             map={ring}
             color={hs.theme}

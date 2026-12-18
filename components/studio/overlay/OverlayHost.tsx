@@ -3,7 +3,8 @@
 import { useEffect } from 'react'
 import { projectById, type ProjectId } from '@/content/projects'
 import type { Hotspot } from '@/content/hotspots'
-import ProjectScreen from './ProjectScreen'
+import ProjectDetail from '@/components/works/ProjectDetail'
+import CloseX from '@/components/ui/CloseX'
 import BookOverlay from './BookOverlay'
 import ProfileOverlay from './ProfileOverlay'
 
@@ -40,7 +41,7 @@ export default function OverlayHost({ active, onClose }: Props) {
   }
 
   if (!ref.startsWith('card:')) {
-    return <ProjectScreen project={projectById(ref as ProjectId)} onClose={onClose} />
+    return <ProjectDetail project={projectById(ref as ProjectId)} onClose={onClose} />
   }
 
   const color = active.theme
@@ -60,7 +61,7 @@ export default function OverlayHost({ active, onClose }: Props) {
           </div>
           <div className="overlay-actions">
             <button className="btn btn-sm btn-close" onClick={onClose} aria-label="关闭浮层">
-              ✕
+              <CloseX />
             </button>
           </div>
         </div>
@@ -71,7 +72,7 @@ export default function OverlayHost({ active, onClose }: Props) {
             <p>{active.card!.text}</p>
             {ref === 'card:end' && (
               <div style={{ marginTop: 16, display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap' }}>
-                <span className="overlay-sub">完整索引在技术集主页 · 组件库文档站 litefy.top</span>
+                <span className="overlay-sub">完整索引在技术集主页 · 笔记手册在 /notes</span>
                 <a className="btn btn-primary btn-sm" href="/">
                   回到技术集
                 </a>

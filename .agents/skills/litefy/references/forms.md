@@ -1,30 +1,32 @@
 # Forms and fields
 
-Field mechanics: any control that takes `label` / `description` / `validate` assembles the shared Field shell itself — the label floats into the upper border notch, description sits below, validation replaces it. Never hand-write that shell.
+Field shell: controls that take `label` / `description` render their own field shell (label floating into the upper border notch, description below, plus an error row) — never hand-write that shell. Validation is not a control prop: wrap the control in `FormField` and spread its two plain props, `{ invalid, error }`.
 
 ## Form
 
-- Compose `Form` + `FormSubmit`; field controls join by `name` / `label` / `validate` and validation gates on submit.
+- Compose `Form` + `FormSubmit`; each field is `<FormField name="x" validate={…}>{(field) => <Input name="x" label="…" {...field} />}</FormField>`, and validation gates on submit.
 - `Form` owns only the grid and the submit gate, not label placement.
 - `columns` lays the fields out multi-column on the 20rem lane; field rows, controls and the submit button share that lane and align. `<form>` is `w-full`; width comes from the column track.
 - `header` / `footer` sit outside the grid and are centered by default.
 
 ## Field
 
-- The shared field shell behind every field control: label and prefix/suffix slots hug the value zone.
+- The shared field shell behind every field control: label and prefix/suffix slots hug the value zone, the error row and description sit under it.
+- Prefix/suffix slots (including `leading` / `trailing` and built-in affix actions such as the password toggle, date-picker clear and filter-combobox buttons) carry no hover feedback: nothing inside an affix slot uses `hover:` styling — only pointer cursor and focus.
 - With no prefix the label sits on the value line as the empty-state copy and floats up on focus or value; with a prefix it floats immediately.
+- Controls import only this layer; the field shell knows nothing about forms.
 
 ## Input
 
 - Text input with before/after slots.
 - `type` whitelist is deliberate: `text | email | url | tel | search`. Password fields are `password`, one-time codes are `input-otp`, numeric input is `number-field` — never hand-write them.
-- `size="compact"` is the 28px no-radius row for toolbars and filter panels.
+- There is no compact size tier: panels (toolbars, filter panels, popovers) do not shrink their children via token overrides — every component inside a panel keeps its own standard 44px sizing, and panel skins write those sizes explicitly per part.
 - A prefix keeps the label permanently floated.
 
 ## Textarea
 
 - Multi-line text input; the label links through `htmlFor`.
-- The empty-state copy is the label resting on the value line — there is no separate placeholder. Combine with `description` / `validate` for the full field.
+- The empty-state copy is the label resting on the value line — there is no separate placeholder. Combine with `description` and an error row for the full field.
 
 ## Password
 
@@ -40,7 +42,7 @@ Field mechanics: any control that takes `label` / `description` / `validate` ass
 ## NumberField
 
 - Bare use is a plain numeric input over native `type=number`; the steppers, wheel and arrow keys belong to the browser. Prefix/suffix work as in Input.
-- `label` / `description` / `validate` assemble the full field; a prefix makes the label float.
+- `label` / `description` assemble the field; wrap it in `FormField` for validation; a prefix makes the label float.
 - Inline quantity plus/minus with no label slot is `number-stepper`, not this.
 
 ## NumberStepper
@@ -52,14 +54,14 @@ Field mechanics: any control that takes `label` / `description` / `validate` ass
 
 - Popover + listbox selection showing the selected option in the trigger; `options` are flat or grouped.
 - Use it for a long list of unrelated values in a form. Form choices among a few values are `radio` (or `switch` when the choice is a boolean preference); tab-like switching of views is `segment` / `toggle` at any count.
-- `DropdownSelect` swaps the trigger for a plain text button with no suffix chevron and no reserved room on its right (value always visible, panel widens with content) — the trigger for topbars and sidebars. In a narrow cell (a 4rem table column, a compact toolbar slot) this is the picker to use: the field form keeps its suffix reserve, so a tight width cannot show the value in full.
+- `DropdownSelect` swaps the trigger for a plain text button with no suffix chevron and no reserved room on its right (value always visible, panel widens with content) — the trigger for topbars and sidebars. For any narrow selector (a 4rem table column, a compact toolbar slot, a tight sidebar switcher) this is the picker to use, never a squeezed `Select`: the field form keeps its suffix reserve so a tight width cannot show the value in full, and its panel matches the trigger width, where the bottom keyboard-hint footer has to wrap line by line; the DropdownSelect panel keeps a `min-w-40` floor and widens with content.
+- Both forms pin the keyboard-hint footer at the panel bottom, outside the scrolling list: it never scrolls with the options and wraps when space runs out. Keep `Select` at widths where its field label, value and chevron fit; do not narrow it just to fit a cell.
 - `disabled` natively disables the trigger, force-closes the controlled panel, and blocks opening, selecting and keyboard handling.
 
 ## NativeSelect
 
 - Same `options` API over the platform dropdown; day/night follows the scheme's `color-scheme`.
 - Tool and utility surfaces prefer this part; forms and branded panels use `Select`.
-- `size="compact"` matches Select's 28px no-radius row.
 
 ## Combobox
 
@@ -69,14 +71,17 @@ Field mechanics: any control that takes `label` / `description` / `validate` ass
 
 ## MultiSelect
 
-- Popover + listbox multi-selection; `options` support groups, `label` / `description` / `validate` assemble the field.
+- Popover + listbox multi-selection; `options` support groups, `label` / `description` assemble the field; wrap it in `FormField` for validation.
 - Group `disabled` natively disables the trigger and blocks opening; option `disabled` blocks clicks and keyboard toggles in JavaScript.
 
 ## MultiCombobox
 
-- Keyword search collects values into the "selected" list at the bottom; delete one at its row, Clear empties all.
+- The trigger is a plain field-face button like MultiSelect's: `Selected (n)`, or `texts.triggerPlaceholder` when empty; the panel opens through Popover and drops focus into the search input.
+- The selected section is one horizontally scrolling chip row (44px chips, long values truncate at `max-w-40`); delete one at its row (or `Backspace` on an empty input), `Clear` empties all, and picking keeps the panel open.
 - `options` are static candidates matched by containment; a remote source passes `fetcher({ keyword, page, size })`, which debounces 300ms and pages on scroll.
+- The candidate viewport keeps a fixed height: short lists leave whitespace instead of shrinking, and the panel geometry stays put while picking or deleting, so chip-removal clicks never drift.
 - A typed value that matches no candidate becomes a free value on Enter.
+- Built from atomic parts (ComboboxRoot-style): trigger content `MultiComboboxSummary` / `MultiComboboxChevron`, panel parts `MultiComboboxRoot` / `MultiComboboxSearch` / `MultiComboboxList` / `MultiComboboxHints` / `MultiComboboxSelected` / `MultiComboboxChip`, with the state kernel `useMultiCombobox` shipped in the same module as the parts. Hosts owning their own trigger (like a filter panel) assemble the same parts + kernel in their own `Popover` — there is no embeddable `MultiComboboxPanel` component.
 
 ## FilterCombobox
 
@@ -86,13 +91,13 @@ Field mechanics: any control that takes `label` / `description` / `validate` ass
 ## Cascader
 
 - Pass tree data as `tree`; clicking a level opens its panel, clicking a leaf completes the choice.
-- `label` is the empty-state copy (there is no placeholder) and floats into the border notch; `description` / `validate` assemble the field.
+- `label` is the empty-state copy (there is no placeholder) and floats into the border notch; `description` sits below; wrap it in `FormField` for validation.
 - `disabled` natively disables every breadcrumb trigger, marks the root `aria-disabled`, and stops selection, expansion and keys.
 
 ## DatePicker
 
 - Button trigger plus a single calendar panel; values are native `Date`, no date library. No placeholder — `label` on the value line is the empty state.
-- `mode="range"` reuses one panel: first click sets the start, hover previews the band, second click commits (a date earlier than the start becomes the new start; start may equal end). Reopening with a start but no end continues from the end; `Esc` keeps the start.
+- `mode="range"` reuses one panel: first click sets the start, hover previews the band, second click commits (a date earlier than the start becomes the new start; start may equal end). Reopening with a start but no end continues from the end; `Esc` keeps the start. Once the range has a value, the clear button replaces the calendar icon at the right end instead of sitting beside it; clearing leaves the panel state unchanged.
 - `presets` adds a vertical shortcut column; the matching preset is bolded with a check, and the date math stays with the caller.
 
 ## Calendar
@@ -103,18 +108,16 @@ Field mechanics: any control that takes `label` / `description` / `validate` ass
 ## Checkbox
 
 - `CheckboxGroup` renders grouped checkboxes from `options`; a single `Checkbox` is an independent toggle with controlled / uncontrolled and indeterminate states.
-- `size="compact"` is the 14px square with 28px rows and no halo, for filter panels and dense lists.
 - `lineThrough` strikes the label when checked (a done-list turns it on through `common.lineThrough`).
 
 ## CheckListBox
 
-- Row-style checklist carrying multi-select semantics: `options` configure each row, `value` is the controlled set.
-- `size="compact"` plus `bare` is the value list inside a floating layer.
+- Row-style checklist of native checkboxes (one `CheckboxGroup` underneath): `options` configure each row, `value` is the controlled set.
+- `bare` drops the frame for embedding the value list inside a floating layer.
 
 ## Radio
 
 - Single radio or a group; group-level and option-level `disabled` both disable natively.
-- `size="compact"` keeps the native radio with `accent-primary` on 28px rows.
 
 ## Switch
 
@@ -137,7 +140,7 @@ Field mechanics: any control that takes `label` / `description` / `validate` ass
 ## CardSelect
 
 - Selectable cards; `CardSelect` renders title and description and works controlled or uncontrolled.
-- `CardSelectGroup` is the radio group (native radio semantics, shared `name` for arrow navigation); `mode="multiple"` switches to checkbox semantics with a `string[]` value.
+- `CardSelectGroup` is the radio group (native radio semantics, shared `name` for arrow navigation); `mode="multiple"` switches to native checkboxes with a `string[]` value.
 - `indicator={false}` hides the indicator; selection then shows only through the card face.
 
 ## Upload
@@ -159,5 +162,5 @@ Field mechanics: any control that takes `label` / `description` / `validate` ass
 
 ## ListBox
 
-- The keyboard selection list used inside pickers (Select, Combobox, Command, Cascader) and dense popovers (`size="compact"`: 28px rows, no dividers).
+- The keyboard selection list used inside pickers (Select, Combobox, Command, Cascader); dense panels reuse its row classes instead of a size prop.
 - `items` + `renderItem`; never lay out static content with it, and never call a static list a ListBox.

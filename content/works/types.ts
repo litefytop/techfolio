@@ -16,7 +16,7 @@ export interface CodeSlice {
   source: string
   /** 原文件行区间（可溯源；原仓库更新后重摘） */
   lines: string
-  /** go = 服务端分片；ts/tsx = 客户端（hip-client）分片，挂在客户端节点上 */
+  /** go = 服务端分片；ts/tsx = 客户端分片（hip-client / ops-web 前端），挂在客户端节点上 */
   lang: 'go' | 'ts' | 'tsx'
   /** 脱敏改写后的代码 */
   code: string
@@ -60,7 +60,8 @@ export interface ClientPreview {
 }
 
 export interface WorkFlow {
-  projectId: ProjectId
+  /** 归属作品 id；handoff-web 作为 ops-web 详情内的独立第二项目，也有一份流程数据 */
+  projectId: ProjectId | 'handoff-web'
   title: string
   /** 浮层页头一段话（项目代码 tab 简介主体） */
   summary: string

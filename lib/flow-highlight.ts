@@ -3,7 +3,7 @@
 // 产物是「分片 key → 已高亮 HTML」的静态映射，经 FlowCodeContext 注入 client 浮层。
 
 import { codeToHtml } from 'shiki'
-import { WORK_FLOWS } from '@/content/works'
+import { WORK_FLOWS, HANDOFF_FLOW } from '@/content/works'
 
 export type FlowCodeHtml = Record<string, string>
 
@@ -14,7 +14,9 @@ export const sliceKey = (projectId: string, nodeId: string, sliceIndex: number):
 /** 构建期把所有作品的代码分片高亮成 HTML。单分片失败降级为纯 <pre>，不阻塞构建。 */
 export async function buildFlowCodeHtml(): Promise<FlowCodeHtml> {
   const jobs: Array<{ key: string; code: string; lang: string }> = []
-  for (const flow of Object.values(WORK_FLOWS)) {
+  // 主作品流程 + handoff-web（ops-web 详情内的独立第二项目，不占 WORK_FLOWS 索引）
+  const allFlows = [...Object.values(WORK_FLOWS), HANDOFF_FLOW]
+  for (const flow of allFlows) {
     if (!flow) continue
     for (const node of flow.nodes) {
       node.slices?.forEach((slice, i) => {

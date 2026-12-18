@@ -1,4 +1,4 @@
-# 后端作品数据层蓝图（PACS / LIS 流程图与脱敏代码分片）
+# 后端作品数据层蓝图（PACS / LIS / ops-web 流程图与脱敏代码分片）
 
 > 本文档是 `content/works/` 数据层的唯一权威蓝图：流程图节点、脱敏代码分片、浮层接线契约。
 > 范围：仅后端展示数据（hip-server 私有仓库的脱敏摘录）；Web demo（Tauri → Litefy 重写）与浮层组件另期实现，本期只落数据。
@@ -6,9 +6,10 @@
 
 ## 1. 定位
 
-- 四作品分工：litefy 走 iframe 外链；ops-web / LIS / PACS 为内容型浮层，其中 LIS / PACS 的「后端流程」由本层数据驱动。
+- 四作品分工：litefy 走 iframe 外链；ops-web / LIS / PACS / checkup 为内容型浮层，「后端流程」由本层数据驱动。
 - 后端代码无法直接可视化：以「流程图节点 + 节点点击 → 脱敏代码分片」的方式展示，每个节点是一个可讲的工程决策。
 - 前端展示与后端展示同属一个作品浮层（前端 = 页面演示，后端 = 流程 + 代码），hip-client 不作为独立作品存在。
+- handoff-web（交接板）是 8090 独立部署的第二项目，挂在 ops-web 详情浮层的独立 tab 组（总览 / 工单页），不进 PROJECTS / WORK_FLOWS 主索引；它的「总览」与其余作品同款（节点图 + 代码面板），数据见 `handoff.ts`。关系图口径：**前端 AI ↔ 工单库（AppServer + DB）↔ 后端 AI**——两侧 AI 不直连，各自经 `/api/handoff/*` 把工单写进同一数据库、再从库里读，即「客户端开发 <-> 数据库 <-> 服务器开发」。
 - 数据与组件分离：本层数据先行落地；浮层组件（节点图 + 代码面板）后补时零改动消费本层。
 
 ## 2. 目录与文件
@@ -16,12 +17,15 @@
 - `content/works/types.ts` —— 数据类型唯一出处（`WorkFlow` / `FlowNode` / `CodeSlice` / `ClientPreview`）。
 - `content/works/pacs.ts` —— PACS 后端流程数据（WorkList / C-STORE 链路）+ 客户端预览元数据。
 - `content/works/lis.ts` —— LIS 后端流程数据（MLLP / HL7 链路）+ 客户端预览元数据。
-- `content/works/index.ts` —— 按 `ProjectId` 汇总导出 `WORK_FLOWS`。
+- `content/works/opsweb.ts` —— ops-web 流程数据：AppServer 运维域 go 分片（SNMP 采集 / 轮询 / syslog / 台账）+ ops-web 前端 tsx 分片（挂在客户端节点）+ 客户端预览元数据。
+- `content/works/checkup.ts` —— 体检中心流程数据（HIS 客户端中转 / LIS 共享 PG 直读 / 体检联查）+ 客户端预览元数据。
+- `content/works/handoff.ts` —— 交接板 handoff-web 流程数据（前端 AI / 工单库 / 后端 AI 三节点 + /api/handoff go 分片），独立导出、不占 `WORK_FLOWS` 索引。
+- `content/works/index.ts` —— 按 `ProjectId` 汇总导出 `WORK_FLOWS`（主作品），另外单独导出 `HANDOFF_FLOW`（ops-web 详情内的第二项目）。
 - 数据源仓库：hip-server（私有，不进作品集仓库）；摘录必须经脱敏改写后入库，禁止直贴原文件。
 
 ## 3. 数据模型契约（浮层组件按此消费）
 
-- `WorkFlow`：`projectId` / `title` / `summary` / `stack`（后端技术要点标签）/ `nodes` / `edges` / `clientPreview?`。
+- `WorkFlow`：`projectId`（`ProjectId` 或 `handoff-web`）/ `title` / `summary` / `stack`（后端技术要点标签）/ `nodes` / `edges` / `clientPreview?`。
 - `CodeSlice.lang`：`go` = 服务端分片；`ts` / `tsx` = 客户端（hip-client）分片，挂在客户端节点（如工作站浏览）上——前端代码属于「项目代码」tab，不另立后端名义。
 - `WorkFlow.clientPreview`：客户端预览元数据（`title` / `desc` / `status: pending | demo | video` / `plan?`）——服务端无界面可预览，客户端 demo / 录屏按此字段渲染（pending 渲染占位卡）。
 - `FlowNode`：`id`、`label`、`kind`（`external` = 外部系统、`service` = 自研服务、`store` = 存储）、`desc`（一句话职责）、`slices?`（代码分片；external 节点不挂）。
@@ -46,7 +50,7 @@
 ## 6. 浮层接线（已实现）
 
 - 选型：节点图用第三方库 React Flow（@xyflow/react）+ 代码高亮用 Shiki——关系图引擎非 litefy 短期范围，第三方库仅做展示层，数据契约不变，litefy 关系图就绪后可原数据替换。
-- 高亮策略：`app/studio/page.tsx`（RSC）构建期调用 `lib/flow-highlight.ts` 的 `buildFlowCodeHtml()`，全部片段预渲染为 HTML，经 `FlowCodeContext` 注入 client；Shiki 不进 client bundle，静态导出零请求。
+- 高亮策略：`app/studio/page.tsx`（RSC）构建期调用 `lib/flow-highlight.ts` 的 `buildFlowCodeHtml()`，遍历 `WORK_FLOWS` + `HANDOFF_FLOW`，全部片段预渲染为 HTML，经 `FlowCodeContext` 注入 client；Shiki 不进 client bundle，静态导出零请求。分片 key 仍为 `${projectId}:${nodeId}#${idx}`，handoff 的 `projectId=handoff-web` 与主作品天然隔离。
 - 组件：`components/works/`（WorkFlowDetail 浮层壳 / FlowCanvas 节点图 / CodePanel 面板 / FlowCodeContext 注入通道）。
 - 动线：ProjectScreen（电脑屏幕）出现「项目代码 ↘」按钮（仅 WORK_FLOWS 有数据的项目）→ 打开 WorkFlowDetail；ESC 只关详情浮层（capture 拦截），再按才关屏幕。
 - 浮层双 tab：「项目代码」（FlowCanvas + CodePanel，含服务端 go 分片与将来挂在客户端节点上的 ts/tsx 前端分片）／「客户端预览」（按 clientPreview.status 渲染：pending 占位卡 → demo / video 后补）；服务端无界面可预览，预览归客户端。

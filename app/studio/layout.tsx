@@ -6,7 +6,7 @@ import '../globals.css'
 // 主页不引入它，Litefy 的工具类就不会被 `.block` / `footer` 这类旧通用规则压住。
 export const metadata: Metadata = {
   title: '3D 沙盘 · CodeCorridor',
-  description: '五间房、一条走廊：点房间或电脑，导览员走过去，镜头跟上。',
+  description: '一座可以走进去的 3D 展览：点房间、电脑或走廊报刊架，导览员走过去，镜头跟上。',
 }
 
 export default function StudioLayout({ children }: { children: ReactNode }) {

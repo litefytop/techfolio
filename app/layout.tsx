@@ -6,8 +6,9 @@ import type { Metadata, Viewport } from 'next'
 export const metadata: Metadata = {
   title: 'CODE CORRIDOR · 个人技术集｜组件库 · 运维平台 · 医疗信息化',
   description:
-    '一条走廊，五间房：自研组件库 Litefy UI（litefy.top）、内网运维平台 ops-web（SNMP 多厂商监控）、' +
-    'PACS 影像服务（DICOM）、LIS 检验服务（HL7）与体检数据聚合；还有一座可以走进去的 3D 沙盘。不放个人隐私，只放技术切片。',
+    '一座能走进去的技术展览：五件作品沿一条走廊布展——自研组件库 Litefy UI（litefy.top）、内网运维平台 ops-web（SNMP 多厂商监控）、' +
+    'PACS 影像服务（DICOM）、LIS 检验服务（HL7）与体检数据聚合；展厅按真实动线搭成 3D 沙盘，可自由参观。' +
+    '联系方式公开在「关于我」：邮箱 / GitHub / 微信；姓名与雇主不上网，只放技术切片。',
 }
 
 export const viewport: Viewport = {

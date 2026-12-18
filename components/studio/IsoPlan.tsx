@@ -534,7 +534,7 @@ export default function IsoPlan({
         strokeLinecap="round"
         opacity={0.9}
       />
-      {/* 走廊杂志架（开发文档 / UI 组件库；点击翻开书本阅读，走廊里唯一可点物） */}
+      {/* 走廊杂志架（笔记手册 / UI 组件库；点击翻开书本阅读，走廊里唯一可点物） */}
       <Clickable hs={screenById('magazine')} at={isoPoint(444, 224, 16)} r={30} onActivate={onActivate}>
         <IsoBox x={430} y={217} w={4} d={12} h={30} color="#8a6844" />
         <IsoBox x={454} y={217} w={4} d={12} h={30} color="#8a6844" />

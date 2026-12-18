@@ -1,7 +1,7 @@
 'use client'
 
 // 分片高亮 HTML 的注入通道：app/studio/page.tsx（RSC，构建期执行 Shiki）生成，
-// StudioShell → 沙盘 → ProjectScreen → WorkFlowDetail 全链路零请求读取。
+// 沙盘 → OverlayHost → ProjectDetail 全链路零请求读取。
 // 当前选中分片 key 见 lib/flow-highlight.ts 的 sliceKey 约定。
 
 import { createContext, useContext } from 'react'

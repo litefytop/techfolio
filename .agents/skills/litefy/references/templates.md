@@ -14,7 +14,7 @@ Each entry below states the reading task the template answers. Match the task, n
 
 - `settings` — a flat settings page: grouped preference sections in document flow, no modal and no decorative card wrapper.
 - `settings-panels` — the same preference content as separate panels, for when the settings need distinct surfaces.
-- `appearance-panel` — the body of a compact-chrome popover holding mode, motion and color; the demo renders it in flow for preview only, it is not a settings page.
+- `settings-dialog` — the desktop-app settings modal: a section rail beside grouped preference rows, rendered in its open state over a dimmed canvas; for apps whose preferences open in place from compact chrome instead of a dedicated route.
 - `login` — the sign-in interruption: a Dialog (or dedicated route) that must be finished or abandoned before returning.
 - `pricing` — plan comparison with tiers and a primary action per tier.
 - `dashboard` — the generic dashboard shell: summary stats, one main chart, supporting blocks.
@@ -33,6 +33,7 @@ Each entry below states the reading task the template answers. Match the task, n
 
 ## Rules
 
-- Start from the template that matches the task, then check the result against the cross-component defaults at the top of this file.
+- Start from the template that matches the task, then check the result against the cross-component defaults in `usage.md`.
+- Page width follows the page type: text-led pages keep the reading measure (`editorial`), while dashboard, chart and table pages (`dashboard`, `dashboard-analytics`, `dashboard-finance`, `admin`) run full width; tables fit the host width without horizontal scrolling — never wrap a data page in the reading measure.
 - A template is a composition, not a component: copy its file and adapt data, do not import the template as a unit.
 - If the task is a different reading task from any template above, compose from the components — never reshape a template into something it is not.

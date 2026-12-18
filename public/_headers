@@ -1,0 +1,19 @@
+# techfolio（Next 静态导出，部署 Cloudflare Pages）安全响应头。
+# Cloudflare Pages 读取构建产物根目录的 _headers（本文件经 Next export 拷贝到 out/_headers）。
+# ⚠️ 两行决定「页面能不能打开」，改动前先想清楚：
+# 1) script-src 必须保留 'unsafe-inline'：Next 静态导出依赖内联脚本（self.__next_f 数据注入、
+#    主题恢复 script）——去掉即整站白屏；
+# 2) frame-src 必须包含 'self' 和 https://litefy.top：'self' 放行书架浮层内嵌的本站 /notes 手记
+#    （同源页面但 frame-src 一旦出现就不再回落到 default-src，漏写会被拦）；
+#    https://litefy.top 放行 UI 组件库 tab 与 litefy 电脑的全屏站点内嵌，
+#    地址与 content/site-config.ts 的 LITEFY_BASE 默认值对应；若改了默认值，这里同步改。
+#    （本地开发用 .env.local 把 LITEFY_BASE 指向本地 litefy 时，不受本文件影响——
+#    _headers 只在部署环境生效，本地 dev server 不发这些头。）
+# 3) 对侧：litefy.top 的 _headers 里 frame-ancestors 需允许本站域名（开发期已含
+#    http://localhost:*，上线时把占位符 portfolio-domain.example 替换为本站域名）。
+# 开了 Cloudflare Pages Web Analytics 的话，cloudflareinsights 域名已在放行清单里。
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://cloudflareinsights.com; frame-src 'self' https://litefy.top; frame-ancestors 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'
+  X-Frame-Options: SAMEORIGIN
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin

@@ -29,7 +29,7 @@ export const HOTSPOTS: Hotspot[] = [
   },
   {
     id: 'magazine',
-    label: '开发文档 · UI 组件库',
+    label: '笔记手册 · UI 组件库',
     pos: [444, 224],
     station: 'S1',
     overlay: 'magazine',
@@ -112,7 +112,7 @@ export const HOTSPOTS: Hotspot[] = [
     theme: '#f06ba8',
     card: {
       title: '从这里回到技术集',
-      text: '技术集主页有五个作品的索引、构建轨迹与技术栈；组件库文档站在 litefy.top。',
+      text: '技术集主页有五个作品的索引、构建轨迹与技术栈；笔记手册在 /notes。',
     },
   },
 ]

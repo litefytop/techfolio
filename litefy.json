@@ -1,21 +1,59 @@
 {
-  "version": "0.6.0",
+  "version": "0.17.1",
   "scheme": "minimal",
   "iconLibrary": "tabler",
   "components": {
     "path": "ui/litefy/components",
     "installed": [
-      "icons/tabler",
       "button",
       "separator",
       "timeline",
-      "list"
+      "list",
+      "icons/tabler/icon-arrow-down",
+      "icons/tabler/icon-arrow-left",
+      "icons/tabler/icon-arrow-right",
+      "icons/tabler/icon-arrow-up-down",
+      "icons/tabler/icon-arrow-up",
+      "icons/tabler/icon-calendar",
+      "icons/tabler/icon-check",
+      "icons/tabler/icon-chevron-down",
+      "icons/tabler/icon-chevron-left",
+      "icons/tabler/icon-chevron-right",
+      "icons/tabler/icon-chevron-up",
+      "icons/tabler/icon-chevrons-left",
+      "icons/tabler/icon-chevrons-right",
+      "icons/tabler/icon-circle-alert",
+      "icons/tabler/icon-circle-check",
+      "icons/tabler/icon-circle-help",
+      "icons/tabler/icon-circle-info",
+      "icons/tabler/icon-circle-x",
+      "icons/tabler/icon-copy",
+      "icons/tabler/icon-eye-off",
+      "icons/tabler/icon-eye",
+      "icons/tabler/icon-grip-vertical",
+      "icons/tabler/icon-list-filter",
+      "icons/tabler/icon-loader2",
+      "icons/tabler/icon-minus",
+      "icons/tabler/icon-more-horizontal",
+      "icons/tabler/icon-move-horizontal",
+      "icons/tabler/icon-plus",
+      "icons/tabler/icon-rotate-ccw",
+      "icons/tabler/icon-search",
+      "icons/tabler/icon-sparkle",
+      "icons/tabler/icon-thumbs-down",
+      "icons/tabler/icon-thumbs-up",
+      "icons/tabler/icon-triangle-alert",
+      "icons/tabler/icon-x",
+      "toc",
+      "popover"
     ]
   },
   "utils": {
     "path": "ui/litefy/utils",
     "installed": [
-      "cn"
+      "cn",
+      "use-floating-panel",
+      "floating-position"
     ]
   },
   "skins": {
@@ -24,13 +62,16 @@
       "button",
       "separator",
       "timeline",
-      "list"
+      "list",
+      "toc",
+      "popover"
     ]
   },
   "styles": {
     "path": "ui/litefy/styles",
     "installed": [
-      "style/minimal/preset"
+      "style/minimal/preset",
+      "style/minimal/design"
     ]
   },
   "templates": {

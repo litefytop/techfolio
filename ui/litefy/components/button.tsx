@@ -6,42 +6,29 @@ export type ButtonStatus = {
     active: boolean;
 };
 
-export interface ButtonRootProps extends Omit<React.ComponentProps<"button">, "className"> {
+export interface ButtonProps extends Omit<React.ComponentProps<"button">, "className"> {
     className?: string;
     "data-pure-icon"?: true;
-}
-
-function ButtonRoot({ className, children, style, "data-pure-icon": pureIcon, ...props }: ButtonRootProps) {
-    return (
-        <button
-            {...props}
-            data-pure-icon={pureIcon ?? (children === null || children === undefined || undefined)}
-            className={className}
-            style={style}
-        >
-            {children}
-        </button>
-    );
-}
-
-export interface ButtonProps extends ButtonRootProps {
     icon?: React.ReactNode;
     status?: ButtonStatus;
 }
 
-function Button({ icon, status, className, children, ...props }: ButtonProps) {
-    const leading = status ? (status.active ? status.icon : icon) : icon;
+export function Button({ className, children, style, icon, status, "data-pure-icon": pureIcon, ...props }: ButtonProps) {
+    const pure = pureIcon ?? (children === null || children === undefined || undefined);
+    const statusIcon = status?.active ? status.icon : undefined;
+    const leading = statusIcon ?? icon;
+    const reserveIcon = !pure && statusIcon === undefined && icon === undefined;
     return (
-        <ButtonRoot
+        <button
             {...props}
-            data-pure-icon={children === null || children === undefined || undefined}
+            data-pure-icon={pure}
+            data-icon-reserve={reserveIcon ? "" : undefined}
             data-status={status ? "" : undefined}
             className={["data-[status]:inline-grid data-[status]:auto-cols-auto data-[status]:grid-flow-col", className].filter(Boolean).join(" ")}
+            style={style}
         >
             {leading}
             {children}
-        </ButtonRoot>
+        </button>
     );
 }
-
-export { Button, ButtonRoot };

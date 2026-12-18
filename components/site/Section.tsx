@@ -23,7 +23,7 @@ export default function Section({
       <div className="mx-auto grid max-w-6xl gap-8 px-4 py-14 md:grid-cols-[12rem_minmax(0,1fr)] md:px-6 md:py-20 lg:px-8">
         <div className="flex flex-col gap-3 md:sticky md:top-24 md:self-start">
           <div className="flex items-baseline gap-3">
-            <span className="font-label text-xs text-primary">{no}</span>
+            <span className="font-label text-xs text-primary-independent">{no}</span>
             <span className="typo-overline typo-secondary">{label}</span>
           </div>
           <h2 className="text-h2 m-0">{title}</h2>

@@ -3,7 +3,7 @@
    /studio 继续使用 app/globals.css，本文件不参与展厅路由的构建，两套 token 互不覆盖。 */
 
 @import "tailwindcss";
-@import "../ui/litefy/styles/base.css";
+/* Litefy 0.16：样式合并为单一 index.css（base.css 已移除），全量方案由此入口编译 */
 @import "../ui/litefy/styles/index.css";
 
 /* 开发者决定：
@@ -32,4 +32,220 @@ html {
 /* 主页里的分节锚点避开吸顶导航（64px + 呼吸位）。 */
 .site-section {
   scroll-margin-top: 5rem;
+}
+
+/* 品牌色（indigo）：
+   Litefy 0.12 的 minimal 方案不再内置 data-brand 覆盖（品牌档由方案自己定，
+   当前默认是 slate 深蓝）。indigo 取值改由本项目持有：挂载点仍是 <html data-brand="indigo">，
+   数值沿用 0.6.0 时代的定义（浅色 indigo-600 / 夜档 .dark 下的 indigo-400）。
+   --ring / --focus-* / --shadow-checked / --text-primary-independent 都引用
+   var(--primary)，在同一元素上覆盖 --primary 即可全部跟随，无需逐个重写。 */
+[data-brand="indigo"] {
+  --primary: oklch(45.8% 0.262 276.966);
+  --primary-hover: oklch(42.5% 0.24 277.023);
+}
+
+.dark [data-brand="indigo"],
+.dark[data-brand="indigo"] {
+  --primary: oklch(78.5% 0.115 274.713);
+  --primary-hover: oklch(87% 0.065 274.039);
+}
+
+/* 手记正文排版（/notes/[slug]）：Tailwind preflight 归零了所有元素边距，
+   这里手写文章流：标题、列表、表格、引用、行内代码与公式。 */
+.note-body {
+  font-size: 0.9375rem;
+  line-height: 1.85;
+  color: var(--foreground);
+}
+
+.note-body h1,
+.note-body h2,
+.note-body h3,
+.note-body h4 {
+  font-weight: var(--font-weight-semibold, 600);
+  line-height: 1.3;
+  color: var(--foreground);
+}
+
+.note-body h2 {
+  margin: 2.5rem 0 1rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--border);
+  font-size: 1.375rem;
+}
+
+.note-body h3 {
+  margin: 2rem 0 0.75rem;
+  font-size: 1.125rem;
+}
+
+.note-body h4 {
+  margin: 1.5rem 0 0.5rem;
+  font-size: 1rem;
+}
+
+/* 标题锚点跳转：留出 sticky 页头的余量 */
+.note-body h2[id],
+.note-body h3[id] {
+  scroll-margin-top: 5.5rem;
+}
+
+/* ---------- 手记正文目录：窄屏折叠块（xl+ 走 litefy Toc 组件，样式在 skins/toc） ---------- */
+.note-toc-details ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.note-toc-details a {
+  display: block;
+  padding: 0.25rem 0.625rem;
+  border-left: 2px solid transparent;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: var(--muted-foreground);
+  text-decoration: none;
+}
+.note-toc-details a:hover {
+  color: var(--foreground);
+  border-left-color: var(--primary, #5b6cff);
+}
+.note-toc-details li[data-depth='3'] a {
+  padding-left: 1.375rem;
+  font-size: 0.75rem;
+}
+.note-toc-details {
+  border: 1px solid var(--border);
+  border-radius: 0.625rem;
+  padding: 0.5rem 0.75rem;
+  background: var(--muted, transparent);
+}
+.note-toc-details summary {
+  cursor: pointer;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--foreground);
+  user-select: none;
+}
+.note-toc-details ul {
+  margin-top: 0.375rem;
+}
+
+.note-body p {
+  margin: 0.875rem 0;
+}
+
+.note-body ul,
+.note-body ol {
+  margin: 0.875rem 0;
+  padding-left: 1.5rem;
+}
+
+.note-body ul {
+  list-style: disc;
+}
+
+.note-body ol {
+  list-style: decimal;
+}
+
+.note-body li {
+  margin: 0.375rem 0;
+}
+
+.note-body li > ul,
+.note-body li > ol {
+  margin: 0.375rem 0;
+}
+
+.note-body a {
+  color: var(--text-primary-independent, var(--primary));
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.note-body strong {
+  color: var(--foreground);
+}
+
+.note-body blockquote {
+  margin: 1.25rem 0;
+  padding: 0.25rem 0 0.25rem 1rem;
+  border-left: 3px solid var(--border);
+  color: var(--muted-fg);
+}
+
+.note-body hr {
+  margin: 2rem 0;
+  border: none;
+  border-top: 1px solid var(--border);
+}
+
+.note-body code:not(pre code) {
+  padding: 0.125rem 0.375rem;
+  border-radius: 4px;
+  background: var(--muted);
+  color: var(--muted-fg);
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+}
+
+.note-body pre {
+  margin: 1.25rem 0;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow-x: auto;
+  font-size: 0.8125rem;
+  line-height: 1.7;
+}
+
+.note-body pre code {
+  font-family: var(--font-mono);
+  background: none;
+  padding: 0;
+}
+
+.note-body pre.shiki {
+  background-color: var(--muted) !important;
+}
+
+.note-body pre.note-plain {
+  background: var(--muted);
+}
+
+.note-body table {
+  margin: 1.25rem 0;
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+  display: block;
+  overflow-x: auto;
+}
+
+.note-body th,
+.note-body td {
+  border: 1px solid var(--border);
+  padding: 0.5rem 0.75rem;
+  text-align: left;
+  vertical-align: top;
+}
+
+.note-body th {
+  background: var(--muted);
+  font-weight: var(--font-weight-semibold, 600);
+}
+
+.note-body img {
+  max-width: 100%;
+}
+
+.note-body .katex-display {
+  margin: 1.25rem 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.note-body .katex {
+  font-size: 1.05em;
 }

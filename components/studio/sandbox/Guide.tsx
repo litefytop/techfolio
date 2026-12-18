@@ -140,9 +140,10 @@ export default function Guide({
   }
 
   return (
-    // 外层可动 group：位置 = 人物世界坐标；Interactive 的光圈是其子节点，因此一起平移
+    // 外层可动 group：位置 = 人物世界坐标；Interactive 的光圈是其子节点，因此一起平移。
+    // lowPriority：人物挡在书架/电脑前时点击让位给可点物，只有单独点中人物才弹资料卡
     <group ref={moveRef} name="guide-mover" position={initialPos.current}>
-      <Interactive hotspotId="guide" onActivate={onActivate}>
+      <Interactive hotspotId="guide" lowPriority onActivate={onActivate}>
         {/* 朝向层：只包裹人形本体，转身不带着地坪文字歪掉 */}
         <group ref={headingRef}>
         <group ref={attach('body')} scale={1.4}>

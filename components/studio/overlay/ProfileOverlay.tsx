@@ -1,8 +1,9 @@
 'use client'
 
 import { SITE } from '@/content/site'
+import CloseX from '@/components/ui/CloseX'
 
-// 导览员资料卡：只展示职业定位 + 技术关键词 + 组件库文档站。
+// 导览员资料卡：只展示职业定位 + 技术关键词 + 文档入口（本站 /notes 笔记 + litefy 组件库）。
 // 用户要求个人隐私不上网——这里没有姓名、邮箱、微信、雇主与经历时间线。
 
 export default function ProfileOverlay({ onClose }: { onClose: () => void }) {
@@ -23,7 +24,7 @@ export default function ProfileOverlay({ onClose }: { onClose: () => void }) {
           </div>
           <div className="overlay-actions">
             <button className="btn btn-sm btn-close" onClick={onClose} aria-label="关闭浮层">
-              ✕
+              <CloseX />
             </button>
           </div>
         </div>
@@ -37,11 +38,12 @@ export default function ProfileOverlay({ onClose }: { onClose: () => void }) {
           </div>
           <div className="profile-section-title">公开入口</div>
           <div className="profile-contact">
-            <a href={SITE.links.litefy} target="_blank" rel="noreferrer">litefy.top · 组件库文档站 ↗</a>
+            <a href={SITE.links.notes}>笔记与手册 · /notes ↗</a>
+            <a href={SITE.links.litefy} target="_blank" rel="noreferrer">litefy.top · UI 组件库 ↗</a>
             <a href="/">回到技术集主页</a>
           </div>
           <p className="profile-hint">
-            本站是公开技术集：不放姓名、邮箱、微信与雇主信息。想交流技术，可以从组件库文档站找到入口。
+            本站是公开技术集：不放姓名、邮箱、微信与雇主信息。文档与手册在 /notes 笔记区，组件库在 litefy.top。
           </p>
         </div>
       </div>

@@ -21,7 +21,7 @@ const connectorHorizontalClasses = "h-px w-auto flex-1 bg-border -mr-6";
 
 
 const markerClasses =
-  "z-10 flex size-3 shrink-0 items-center justify-center rounded-pill bg-primary text-primary-foreground " +
+  "z-10 flex size-3 shrink-0 items-center justify-center rounded-pill bg-primary text-primary-fg " +
   "has-[svg]:size-5 has-[svg]:border-frame has-[svg]:border-border ";
 
 const contentClasses = "flex flex-1 flex-col";

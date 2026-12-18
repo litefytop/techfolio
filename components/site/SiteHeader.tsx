@@ -12,8 +12,8 @@ const SECTIONS = [
   { href: '#index', label: '索引' },
   { href: '#build', label: '轨迹' },
   { href: '#stack', label: '工具' },
-  { href: '#studio', label: '沙盘' },
-  { href: '#about', label: '关于' },
+  { href: '#notes', label: '笔记' },
+  { href: '#about', label: '关于我' },
 ]
 
 const STORAGE_KEY = 'cc-theme'
@@ -73,7 +73,7 @@ export default function SiteHeader() {
             icon={dark ? <IconSun /> : <IconMoon />}
             onClick={toggleTheme}
           />
-          <a href="#studio" className={cn(buttonVariants.text, 'md:hidden')}>
+          <a href="/studio/" className={cn(buttonVariants.text, 'md:hidden')}>
             沙盘
           </a>
           <a href="/studio/" className={cn(buttonVariants.primary, 'hidden sm:inline-flex')}>

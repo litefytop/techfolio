@@ -3,7 +3,7 @@ import { buttonVariants } from '@/ui/litefy/skins'
 import { cn } from '@/ui/litefy/utils'
 import { SITE } from '@/content/site'
 
-// 页脚：只留公开外链与一句隐私说明，不放邮箱/微信等联系方式。
+// 页脚：公开外链 + 一句隐私说明；联系方式在主页「关于我」板块。
 
 export default function SiteFooter() {
   return (
@@ -15,6 +15,9 @@ export default function SiteFooter() {
         <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
           <a href="#top" className={cn(buttonVariants.text, 'px-2')}>
             回到顶部
+          </a>
+          <a href="/notes/" className={cn(buttonVariants.text, 'px-2')}>
+            笔记
           </a>
           <a href="/studio/" className={cn(buttonVariants.text, 'px-2')}>
             3D 沙盘

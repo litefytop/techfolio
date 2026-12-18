@@ -64,7 +64,7 @@ export default function HUD({
       {showTip && (
         <div className="hud-tip">
           {navMode === 'map'
-            ? '点击房间里的电脑或走廊电视，镜头会飞过去并播放项目；右下角地图可以飞到任意房间。'
+            ? '点击房间里的电脑或走廊报刊架，镜头会飞过去并播放项目；右下角地图可以飞到任意房间。'
             : '镜头自动跟随导览员：左键点地面任意处，他就会走到那里；中键拖动转视角、滚轮缩放；挡住视线的墙会自动变透明。'}
           <br />
           <button onClick={onCloseTip}>知道了，不再显示</button>

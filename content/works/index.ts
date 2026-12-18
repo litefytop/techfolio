@@ -4,19 +4,22 @@
 import { PACS_FLOW } from './pacs'
 import { LIS_FLOW } from './lis'
 import { CHECKUP_FLOW } from './checkup'
+import { OPSWEB_FLOW } from './opsweb'
+import { HANDOFF_FLOW } from './handoff'
 import type { ProjectId, WorkFlow } from './types'
 
 /**
  * 已上架的后端流程数据。
- * ops-web / litefy 为 undefined：litefy 走外链无后端流程；ops-web 数据后补。
+ * litefy 为 undefined：走外链无后端流程。
  */
 export const WORK_FLOWS: Record<ProjectId, WorkFlow | undefined> = {
   pacs: PACS_FLOW,
   lis: LIS_FLOW,
   checkup: CHECKUP_FLOW,
-  'ops-web': undefined,
+  'ops-web': OPSWEB_FLOW,
   litefy: undefined,
 }
 
-export { PACS_FLOW, LIS_FLOW, CHECKUP_FLOW }
+// handoff-web 不占 WORK_FLOWS 的主索引（它是 ops-web 详情内的独立第二项目），单独导出。
+export { PACS_FLOW, LIS_FLOW, CHECKUP_FLOW, OPSWEB_FLOW, HANDOFF_FLOW }
 export type { CodeSlice, FlowNode, FlowNodeKind, WorkFlow } from './types'

@@ -433,11 +433,11 @@ func (b *base) InsertReport(ctx context.Context, r *model.Report, items []*model
     { from: 'svc', to: 'device', label: 'MLLP · ACK 回执', side: 'down' },
     { from: 'svc', to: 'client', label: 'HTTP · 结果查询', side: 'v' },
   ],
-  // 客户端预览：hip-client（Tauri）检验工作站模块；litefy 重写后接入可交互 Web demo
+  // 客户端预览：hip-client（Tauri）检验工作站 → 已移植为可交互 Web demo（components/works/LisPreview.tsx）
   clientPreview: {
-    title: 'hip-client · 检验工作站模块（Tauri 桌面端）',
-    desc: '检验结果查询与审核界面：自研 Tauri 客户端直连采集服务的内嵌结果库（HTTP），不经商用 HIS。服务端无界面可预览，预览归客户端。',
-    status: 'pending',
-    plan: '接入计划：与 PACS 同属 hip-client 应用（同一 Tauri 工程的检验模块），litefy 重写完成后随同一批接入可交互 Web demo。',
+    title: 'hip-client · 检验工作站（Web Demo）',
+    desc: '检验科客户端 LIS 工作台：关联报告（待关联报告筛选 + 从门诊医嘱 / 体检登记选患者关联 + 报告单预览打印）、手工登记（模板选择 → 表单 → 预览 → 打印 / 提交，支持 HIS 医嘱填充与体检名单导入）、历史报告、模板编辑与 LOINC 项目字典。服务端无界面可预览，预览归客户端。',
+    status: 'demo',
+    plan: '演示数据 · Mock：界面按 hip-client 临床模式逐屏复刻，所有操作只写本页状态，不连院内服务；患者、报告与机构均为编造样例。',
   },
 }

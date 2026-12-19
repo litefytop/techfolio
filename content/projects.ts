@@ -89,10 +89,10 @@ export const PROJECTS: Project[] = [
       '业务链路：检验设备 → 报文接收 → 手写解析 → 入库 → HTTP 接口 → HIS 同步',
       '协议层：底层手写报文解析对接设备通信协议，不依赖现成解析库；多台国产设备分包逻辑逐台适配',
       '技术演进：Python + SQLite（SQLAlchemy ORM）快速成型 → 后端统一 Go 重构，迁 PostgreSQL，Docker 容器化部署',
-      'Tauri 客户端面向检验科日常操作（登记 / 结果查看 / 状态同步）；网页不直接运行客户端，预览优先录屏',
+      'Tauri 客户端面向检验科日常操作（关联报告 / 手工登记 / 历史 / 模板编辑 / 项目字典）；作品集内提供同界面的可交互 Web Demo（演示数据 · Mock）',
     ],
     overlayType: 'content',
-    overlaySections: ['概览', 'LIS 流程', 'HL7 报文样例（脱敏占位）', '项目代码（流程图 · 点击节点看脱敏代码）', '对接 HIS 逻辑', '客户端预览（hip-client demo · 占位）'],
+    overlaySections: ['概览', 'LIS 流程', 'HL7 报文样例（脱敏占位）', '项目代码（流程图 · 点击节点看脱敏代码）', '对接 HIS 逻辑', '客户端预览（hip-client 检验工作站 · 可交互 Demo）'],
     flow: ['检验设备', 'HL7 接收', '解析入库', '工作站直查'],
     links: { github: undefined, note: 'GitHub 占位 · 录屏演示' },
   },
@@ -115,7 +115,7 @@ export const PROJECTS: Project[] = [
       'AI 辅助阅片预研（已暂停）：裁剪照射视野 → 通用大模型识别病灶 → 向量化召回相似病例；效果与性能评估后暂停，代码保留',
     ],
     overlayType: 'content',
-    overlaySections: ['概览', 'WorkList / C-STORE 流程', '对接 HIS 申请单逻辑', '项目代码（流程图 · 点击节点看脱敏代码）', '客户端预览（hip-client demo · 占位）'],
+    overlaySections: ['概览', 'WorkList / C-STORE 流程', '对接 HIS 申请单逻辑', '项目代码（流程图 · 点击节点看脱敏代码）', '客户端预览（hip-client 影像工作站 · 可交互 Demo）'],
     extra: [
       {
         kicker: '预研笔记',

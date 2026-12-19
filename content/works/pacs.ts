@@ -417,11 +417,11 @@ func HandleRequest(conn constspec.Connection, ctxID byte, commandSet map[uint32]
     { from: 'dr', to: 'server', label: 'C-STORE · 回传', side: 'down' },
     { from: 'server', to: 'client', label: 'HTTP · 浏览', side: 'v' },
   ],
-  // 客户端预览：hip-client（Tauri）影像工作站；litefy 重写后接入可交互 Web demo
+  // 客户端预览：hip-client（Tauri）影像工作站 → 已移植为可交互 Web demo（components/works/PacsPreview.tsx）
   clientPreview: {
-    title: 'hip-client · 影像工作站（Tauri 桌面端）',
-    desc: '「工作站浏览」对应的客户端：影像列表、影像查看器、报告标注，与影像服务器经 HTTP/DICOM 交互。服务端没有可视界面，客户端才是可预览的部分。',
-    status: 'pending',
-    plan: '接入计划：前端将以自研 litefy UI 组件库重写（Tauri / Web 双形态，同一代码库），重写完成后此处替换为可交互 Web demo；当前阶段可在沙盘 DR 房间屏幕观看录屏占位。',
+    title: 'hip-client · 影像工作站（Web Demo）',
+    desc: '「工作站浏览」对应的客户端影像工作台：Worklist 发送、排期管理、报告列表 / 影像诊断（检查信息 + 关联影像 + 模板 + 状态流转 + 打印报告）/ 审核列表、打印模板与 DICOM 阅片器；阅片器内含 AI 辅助（选片 → 所见 / 病灶 / 相似病例）。服务端没有可视界面，客户端才是可预览的部分。',
+    status: 'demo',
+    plan: '演示数据 · Mock：界面按 hip-client 临床模式逐屏复刻，所有操作只写本页状态，不连院内服务；影像为 SVG 示意片，患者、报告与机构均为编造样例。',
   },
 }

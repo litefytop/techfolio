@@ -58,10 +58,23 @@
 - `projects.ts` 的 `overlaySections` 已同步：PACS / LIS 含「后端流程与代码分片（节点图 · 点击看脱敏代码）」。
 - 组件只依赖 `content/works/index.ts` 的 `WORK_FLOWS`，不得在组件内硬编码流程数据。
 
-## 7. 验证流水线
+## 7. 客户端 Demo：PACS / LIS 工作台移植（已实现）
+
+- 范围：把 hip-client（`D:\Project\hip-client`）的影像工作台（`src/app/imaging` + `src/app/viewer`）与 LIS 工作台（`src/app/lis`）移植为 Techfolio 详情浮层的「在线演示」tab。
+- 选型：沿用 OpsWebPreview 的**纯前端 mock 组件**模式（固定 1280×800 `BrowserFrame`，徽标「演示数据 · Mock」），不走独立 Vite 构建 + iframe——不引入第二套构建链，交互状态只写组件内 state。
+- 文件：
+  - `components/works/hip-ui.tsx`：临床工作台共享件（`HipShell` 侧栏外壳 / `HipModal` / `HipPager` / `HipChip` / `useHipToast` / `MockXray` SVG 示意片：按检查部位分胸部正位 / 腰椎正位 / 膝关节正位 / 腹部立位 / 踝关节正位五种形态，`xrayKindOf(bodyPart)` 映射）。
+  - `components/works/PacsPreview.tsx`：Worklist（发送 Worklist → 写入排期）、排期管理（补标完成 / 取消）、报告列表（待书写队列）、影像诊断（检查信息可修正 + 关联影像 + 影像表现 / 诊断意见 + 阳性判定 + 个人·公共模板 + draft → submitted → reviewed 状态流转 + 打印报告（打印弹窗：选模板 → 真实变量编译渲染））、审核列表（筛选 / 打开 / 通过）、打印模板（模板列表 + A4 模板设计器：文字 / 信息行 / 图片 / 分隔线元素按「页边距内缘」绝对定位，可插入 / 删除 / 撤回 / 调属性 / 预览；文字与信息行写成 `{{key}}` 映射变量，变量字典 `REPORT_VARIABLES` 13 项；画布与预览只显示变量 key，不写示例文字，打印弹窗选模板后由 `buildReportVariables` 用报告真实数据编译，画布 / 预览 / 打印共用 `PrintPaper` 同一渲染路径）、DICOM 阅片器（工具栏调窗/缩放/测量/角度/范围/旋转/反色/翻转/患者信息/复位、序列缩略图、AI 辅助：选片 → 分析中 → 所见/病灶/相似病例四路检索/载入对照/采信/否定/采纳；AI 演示结果按检查部位分组 `AI_BY_KIND`，病灶框坐标与对应示意片一致，单张影像的检查病灶统一落在唯一帧）。
+  - `components/works/LisPreview.tsx`：关联报告（报告编号/样本号/设备筛选 + 报告明细 + 删除确认 + 关联患者弹窗（门诊医嘱 / 体检登记双队列）→ 关联成功弹出报告单可打印）、手工登记（血常规/尿常规/生化模板 + HIS 医嘱填充 / 体检名单导入 + 枚举下拉 + 实时 ↑↓ 提示 + 报告预览 → 打印 / 提交）、历史（患者列表 → 历史报告弹窗 → 补打）、模板编辑（镜像 hip-client `template-editor`：模板 / 基本信息 / 信息列 / 项目 / 明细列 五个页签 + 右侧实时预览与缩放 —— 模板列表（内置 / 已覆盖 / 自定义，新建 / 保存 / 删除恢复内置）、基本信息（名称 / 版式 双栏·单栏 / 标题 / 机构水印 / 检验科电话 / 行数 · 间距滑杆 / 标题·信息列·明细三档字号 / 字体 / 水印开关与透明度）、信息列表头·表尾变量格（显示文字 / 数据字段 / 宽度 mm）、检验项目（从字典添加 / 上下移 / 移除）、明细列（排列位置 / 表头文字 / 数据映射 / 列宽 mm / 对齐）、打印预览弹窗与溢出提示）、项目字典（LOINC 字段筛选 / 添加 / 编辑 / 删除，支持 `3.5–9.5` `＜5.2` `＞1.0` 参考范围写法）。检验报告单按 **A5 横向（210×148mm，5mm 内边距，白纸黑字）** 排版，镜像 hip-client `src/app/lis/print`（`Paper` / `PrintTemplateDef` / `TemplateSheet` / `LabReportPaper`）：内置模板 血常规（双栏 · 26 项 · 每栏 13 行）/ 生化（单栏 · 12 项 · 每页 8 行，两页）/ 尿常规（双栏 · 14 项 · 每栏 7 行）；标题 → 表头变量格（`patient_name` / `visit_id` / `sample_source` 等 12 格）→ 明细表（按 `bodyColumns` 列宽 mm 排 grid，双栏左右分栏，不足 `rowsPerPage` 用空行补齐，提示列单独显示 ↑↓ 否则内联在结果后）→ 免责声明电话行 → 表尾变量格（`apply_doctor` / `collector` 等 6 格），按 `rowsPerPage` 自动分页、每页独立旋转水印；关联预览 / 手工预览 / 模板编辑预览 / 打印预览共用 `LabReportPaper` 同一渲染路径，打印时按项目编码重叠度 `matchLabTemplate` 自动选模板并注入真实报告变量。
+- 接线：`ProjectDetail.tsx` 在 `mode === 'preview'` 且 `clientPreview.status === 'demo'` 时，`pacs` → `<PacsPreview />`（假地址 `http://hip.local/imaging/reports`），`lis` → `<LisPreview />`（`http://hip.local/lis/linked-report`）；其余项目仍渲染占位卡。样式集中在 `app/globals.css` 的「临床工作台 Demo」段（`.hip-*` / `.pacs-*` / `.lis-*`）。
+- 数据：全部为组件内编造的泛化样例（患者、医生、报告、设备名、机构名「示例社区卫生服务中心」），不含任何真实患者、院内信息或 hip-client 原始数据；阅片影像为 SVG 示意片，`MockXray` 不读取 DICOM 文件，示意形态与报告「检查部位」对应。
+- 同步：`content/works/pacs.ts` / `lis.ts` 的 `clientPreview.status` 已由 `pending` 改为 `demo`；`content/projects.ts` 的 `overlaySections` 与 LIS 亮点文案已同步。
+
+## 8. 验证流水线
 
 - `npx tsc --noEmit`（`content/**/*.ts` 在 tsconfig include 内）。
 - 脱敏终检：在 techfolio 根对 `content/works/` grep：IP 段、DSN、MindRay/迈瑞、医院等关键词零命中。
+- 客户端 demo：`npm run build` 静态导出通过；打开 `/studio` → 点击 LIS / PACS 电脑 → 「在线演示」tab 核对主链路（PACS：报告列表 → 写诊断 → 提交 → 审核列表 → 通过；阅片器 AI 分析；LIS：关联报告 → 关联患者 → 报告单；手工登记 → 预览 → 提交）。
 
 内容由AI生成
 

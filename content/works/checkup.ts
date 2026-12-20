@@ -272,11 +272,11 @@ func (h *Handler) examNotChecked(w http.ResponseWriter, r *http.Request) {
     { from: 'lis', to: 'svc', label: '共享 PG · 直读匹配', side: 'up' },
     { from: 'svc', to: 'client', label: 'HTTP · 联查 / 打印', side: 'v' },
   ],
-  // 客户端预览：hip-client（Tauri）体检工作站模块；litefy 重写后接入可交互 Web demo
+  // 客户端预览：hip-client（Tauri）公卫体检工作站 → 已移植为可交互 Web demo（components/works/CheckupPreview.tsx）
   clientPreview: {
-    title: 'hip-client · 体检工作站模块（Tauri 桌面端）',
-    desc: '体检数据的操作界面：从 HIS 拉取居民档案与体检明细后回传同步、检验报告人工匹配、体检记录联查与报告打印。服务端无界面可预览，预览归客户端。',
-    status: 'pending',
-    plan: '接入计划：与 PACS / LIS 同属 hip-client 应用（litefy 重写完成后随同一批接入可交互 Web demo）。',
+    title: 'hip-client · 公卫体检工作站（Web Demo）',
+    desc: '体检数据的操作界面（公卫模式）：通知登记（HIS 未体检名单按村 / 按身份证同步 + 勾选登记当天日期）、关联报告（选 HIS 体检报告回写体检编码 / 取消登记）、打印报告（整册 A4 预览：封面 / 医院介绍 / 健康体检表 / 检验报告 / 彩超·心电图 / 体检总结 / 健康教育尾页，支持手写与 AI 生成总结，打印累加计数）、体检历史与统计报表（体检趋势 / 结构分析 / AI 年度分析）。服务端无界面可预览，预览归客户端。',
+    status: 'demo',
+    plan: '演示数据 · Mock：界面按 hip-client 公卫模式逐屏复刻，所有操作只写本页状态，不连院内服务；居民、身份证号、报告与机构均为编造样例。',
   },
 }

@@ -58,23 +58,28 @@
 - `projects.ts` 的 `overlaySections` 已同步：PACS / LIS 含「后端流程与代码分片（节点图 · 点击看脱敏代码）」。
 - 组件只依赖 `content/works/index.ts` 的 `WORK_FLOWS`，不得在组件内硬编码流程数据。
 
-## 7. 客户端 Demo：PACS / LIS 工作台移植（已实现）
+## 7. 客户端 Demo：PACS / LIS / 公卫体检工作台移植（已实现）
 
-- 范围：把 hip-client（`D:\Project\hip-client`）的影像工作台（`src/app/imaging` + `src/app/viewer`）与 LIS 工作台（`src/app/lis`）移植为 Techfolio 详情浮层的「在线演示」tab。
+- 范围：把 hip-client（`D:\Project\hip-client`）的影像工作台（`src/app/imaging` + `src/app/viewer`）、LIS 工作台（`src/app/lis`）与公卫体检模块（`packages/public-health`：`checkup` + `chis` + `stats`）移植为 Techfolio 详情浮层的「在线演示」tab。
 - 选型：沿用 OpsWebPreview 的**纯前端 mock 组件**模式（固定 1280×800 `BrowserFrame`，徽标「演示数据 · Mock」），不走独立 Vite 构建 + iframe——不引入第二套构建链，交互状态只写组件内 state。
 - 文件：
   - `components/works/hip-ui.tsx`：临床工作台共享件（`HipShell` 侧栏外壳 / `HipModal` / `HipPager` / `HipChip` / `useHipToast` / `MockXray` SVG 示意片：按检查部位分胸部正位 / 腰椎正位 / 膝关节正位 / 腹部立位 / 踝关节正位五种形态，`xrayKindOf(bodyPart)` 映射）。
   - `components/works/PacsPreview.tsx`：Worklist（发送 Worklist → 写入排期）、排期管理（补标完成 / 取消）、报告列表（待书写队列）、影像诊断（检查信息可修正 + 关联影像 + 影像表现 / 诊断意见 + 阳性判定 + 个人·公共模板 + draft → submitted → reviewed 状态流转 + 打印报告（打印弹窗：选模板 → 真实变量编译渲染））、审核列表（筛选 / 打开 / 通过）、打印模板（模板列表 + A4 模板设计器：文字 / 信息行 / 图片 / 分隔线元素按「页边距内缘」绝对定位，可插入 / 删除 / 撤回 / 调属性 / 预览；文字与信息行写成 `{{key}}` 映射变量，变量字典 `REPORT_VARIABLES` 13 项；画布与预览只显示变量 key，不写示例文字，打印弹窗选模板后由 `buildReportVariables` 用报告真实数据编译，画布 / 预览 / 打印共用 `PrintPaper` 同一渲染路径）、DICOM 阅片器（工具栏调窗/缩放/测量/角度/范围/旋转/反色/翻转/患者信息/复位、序列缩略图、AI 辅助：选片 → 分析中 → 所见/病灶/相似病例四路检索/载入对照/采信/否定/采纳；AI 演示结果按检查部位分组 `AI_BY_KIND`，病灶框坐标与对应示意片一致，单张影像的检查病灶统一落在唯一帧）。
   - `components/works/LisPreview.tsx`：关联报告（报告编号/样本号/设备筛选 + 报告明细 + 删除确认 + 关联患者弹窗（门诊医嘱 / 体检登记双队列）→ 关联成功弹出报告单可打印）、手工登记（血常规/尿常规/生化模板 + HIS 医嘱填充 / 体检名单导入 + 枚举下拉 + 实时 ↑↓ 提示 + 报告预览 → 打印 / 提交）、历史（患者列表 → 历史报告弹窗 → 补打）、模板编辑（镜像 hip-client `template-editor`：模板 / 基本信息 / 信息列 / 项目 / 明细列 五个页签 + 右侧实时预览与缩放 —— 模板列表（内置 / 已覆盖 / 自定义，新建 / 保存 / 删除恢复内置）、基本信息（名称 / 版式 双栏·单栏 / 标题 / 机构水印 / 检验科电话 / 行数 · 间距滑杆 / 标题·信息列·明细三档字号 / 字体 / 水印开关与透明度）、信息列表头·表尾变量格（显示文字 / 数据字段 / 宽度 mm）、检验项目（从字典添加 / 上下移 / 移除）、明细列（排列位置 / 表头文字 / 数据映射 / 列宽 mm / 对齐）、打印预览弹窗与溢出提示）、项目字典（LOINC 字段筛选 / 添加 / 编辑 / 删除，支持 `3.5–9.5` `＜5.2` `＞1.0` 参考范围写法）。检验报告单按 **A5 横向（210×148mm，5mm 内边距，白纸黑字）** 排版，镜像 hip-client `src/app/lis/print`（`Paper` / `PrintTemplateDef` / `TemplateSheet` / `LabReportPaper`）：内置模板 血常规（双栏 · 26 项 · 每栏 13 行）/ 生化（单栏 · 12 项 · 每页 8 行，两页）/ 尿常规（双栏 · 14 项 · 每栏 7 行）；标题 → 表头变量格（`patient_name` / `visit_id` / `sample_source` 等 12 格）→ 明细表（按 `bodyColumns` 列宽 mm 排 grid，双栏左右分栏，不足 `rowsPerPage` 用空行补齐，提示列单独显示 ↑↓ 否则内联在结果后）→ 免责声明电话行 → 表尾变量格（`apply_doctor` / `collector` 等 6 格），按 `rowsPerPage` 自动分页、每页独立旋转水印；关联预览 / 手工预览 / 模板编辑预览 / 打印预览共用 `LabReportPaper` 同一渲染路径，打印时按项目编码重叠度 `matchLabTemplate` 自动选模板并注入真实报告变量。
-- 接线：`ProjectDetail.tsx` 在 `mode === 'preview'` 且 `clientPreview.status === 'demo'` 时，`pacs` → `<PacsPreview />`（假地址 `http://hip.local/imaging/reports`），`lis` → `<LisPreview />`（`http://hip.local/lis/linked-report`）；其余项目仍渲染占位卡。样式集中在 `app/globals.css` 的「临床工作台 Demo」段（`.hip-*` / `.pacs-*` / `.lis-*`）。
-- 数据：全部为组件内编造的泛化样例（患者、医生、报告、设备名、机构名「示例社区卫生服务中心」），不含任何真实患者、院内信息或 hip-client 原始数据；阅片影像为 SVG 示意片，`MockXray` 不读取 DICOM 文件，示意形态与报告「检查部位」对应。
-- 同步：`content/works/pacs.ts` / `lis.ts` 的 `clientPreview.status` 已由 `pending` 改为 `demo`；`content/projects.ts` 的 `overlaySections` 与 LIS 亮点文案已同步。
+  - `components/works/checkup/data.ts`：公卫体检 Demo 的纯 TS 数据层——区域网格（8 个编造村名）、居民档案（`990000` 占位身份证）、体检记录（`check_date → health_check → summary / print_count`，`status: registered | completed | cancelled`）、体检报告（3 种形态：正常 / 血压偏高+脂肪肝 / 血糖偏高+超重）、检验结果（血常规 + 生化 + 尿常规，含 H/L 提示）、异常清单收口 `collectAbnormalItems`、模拟 AI 体检总结 `buildMockSummaryReply`、统计快照（各村应体检老人数 + 2022–2026 已体检序列 `ratesOf` / `trendOf`）与模拟 AI 年度报告 `buildMockAnnualReport`。
+  - `components/works/checkup/SummaryRichText.tsx`：体检总结 / AI 报告富文本渲染（移植 `summary-format.tsx`：纯文本按行分段；Markdown 标题 / 列表 / 加粗 / 行内代码；HTML 走 `DOMParser` + 标签白名单转 React 节点，不写 innerHTML）。
+  - `components/works/checkup/ReportBook.tsx`：打印报告弹层 `ExamPrintDialog`（左栏总结编辑 + 右栏 A4 210×297mm 整册预览，按视口自适应缩放、单页切换）——左侧 `SummaryEditor` 「输入」页签（异常结果 chips + 手写总结 + 确定保存）/「智能汇总」页签（对话 + 模拟流式生成 + 停止生成 + 「插入总结」定位到总结页）；右侧册页：封面（机构 / 图标 / 姓名·身份证·手机·体检日期 / 电话地址）→ 医院介绍 → 健康体检表（一般状况 / 生活方式 / 脏器功能 / 查体 / 辅助检查 / 健康指导，选项字典 `EXAM_OPTIONS` 镜像 `checkup-options.ts`）→ 检验报告单（血常规一页、生化+尿常规一页，仅 `hasLis` 记录出页）→ 彩色多普勒检查 / 心电图检查（粘贴处占位）→ 体检总结 → 健康教育尾页（按册页奇偶补 1 / 2 页，保证双面打印对齐，镜像 `counsel.tsx`）；顶栏「打印」保存总结并累加列表打印计数（不调 `window.print`），「关闭」保存总结。
+  - `components/works/checkup/StatsView.tsx`：统计报表 `StatsView`——「体检趋势」（各村近三年柱状图，按体检活跃上升 / 下降 / 平稳三组，≥ ±3% 阈值、柱高按该村三年峰值归一，`VillageBars`）、「结构分析」（各村应体检 / 已体检分布环图 `Donut` + 体检缺口 / 占比差值正负条形 `SignedBarList`）、「AI 汇总」（`AiSummaryPanel`：默认年度分析要求 → 模拟流式生成 → 报告按「一、二、三、四」分节渲染，`[[CHART:elderly_pie | exam_pie | gap | share]]` 占位符内联为图表；支持停止生成、最后一条用户消息编辑重发、第 N 版报告 复制 / 导出 Word / 打印保存 PDF（后两者为演示 toast）、切年重开会话）；顶栏「从 HIS 更新」逐村模拟同步（8 村，完成后刷新「数据截至」）与年度切换。
+  - `components/works/CheckupPreview.tsx`：公卫体检工作站主壳（`HipShell` 侧栏：健康体检 → 通知 / 关联报告 / 打印报告 / 体检历史；公共卫生服务 → 统计报表；用户「陈医生 · 公卫科 · 执业医师」），以 `records` state 模拟服务端体检记录表黑板接力——通知（未体检名单筛选 + 勾选登记当天日期 + 「同步数据」弹窗：按村 / 按身份证从 HIS 样例池同步）→ 关联报告（待关联列表 + 右侧关联抽屉选 HIS 体检报告回写体检编码并置 `hasLis` + 取消登记作废回通知）→ 打印报告（已关联列表：姓名/身份证/所属网格筛选 + 显示列多选 + 列排序 + 分页 + 打印（打开 `ExamPrintDialog`）/ 取消关联确认弹窗回关联报告）→ 体检历史（年份 + 网格筛选、列表 / 图表切换，按天汇总各村人数 chip、柱状图 + 环图）→ 统计报表（`StatsView`）。
+- 接线：`ProjectDetail.tsx` 在 `mode === 'preview'` 且 `clientPreview.status === 'demo'` 时，`pacs` → `<PacsPreview />`（假地址 `http://hip.local/imaging/reports`），`lis` → `<LisPreview />`（`http://hip.local/lis/linked-report`），`checkup` → `<CheckupPreview />`（`http://hip.local/checkup/notice`）；其余项目仍渲染占位卡。样式集中在 `app/globals.css` 的「临床工作台 Demo」段（`.hip-*` / `.pacs-*` / `.lis-*` / `.chk-*`）。
+- 数据：全部为组件内编造的泛化样例（患者、医生、报告、设备名、机构名「示例社区卫生服务中心」），不含任何真实患者、院内信息或 hip-client 原始数据；阅片影像为 SVG 示意片，`MockXray` 不读取 DICOM 文件，示意形态与报告「检查部位」对应。公卫体检 Demo 的机构为「示例社区卫生服务中心 / 示例街道健康路 1 号 / 0000-0000000」，村名为编造（东和村 / 西塘村 / 南溪村 / 北岭村 / 新丰村 / 石桥村 / 柳岸村 / 清河村），身份证号为 `990000` 前缀占位号，统计为固定快照。
+- 同步：`content/works/pacs.ts` / `lis.ts` / `checkup.ts` 的 `clientPreview.status` 均已由 `pending` 改为 `demo`；`content/projects.ts` 的 `overlaySections` 与 LIS / 体检中心亮点文案已同步。
 
 ## 8. 验证流水线
 
 - `npx tsc --noEmit`（`content/**/*.ts` 在 tsconfig include 内）。
 - 脱敏终检：在 techfolio 根对 `content/works/` grep：IP 段、DSN、MindRay/迈瑞、医院等关键词零命中。
-- 客户端 demo：`npm run build` 静态导出通过；打开 `/studio` → 点击 LIS / PACS 电脑 → 「在线演示」tab 核对主链路（PACS：报告列表 → 写诊断 → 提交 → 审核列表 → 通过；阅片器 AI 分析；LIS：关联报告 → 关联患者 → 报告单；手工登记 → 预览 → 提交）。
+- 客户端 demo：`npm run build` 静态导出通过；打开 `/studio` → 点击 LIS / PACS / 体检中心电脑 → 「在线演示」tab 核对主链路（PACS：报告列表 → 写诊断 → 提交 → 审核列表 → 通过；阅片器 AI 分析；LIS：关联报告 → 关联患者 → 报告单；手工登记 → 预览 → 提交；体检中心：通知勾选登记 / 同步数据 → 关联报告打开抽屉关联 → 打印报告打开整册预览 + 智能汇总插入总结 + 打印计数 → 体检历史列表 / 图表 → 统计报表三页签 + AI 汇总流式生成）。
 
 内容由AI生成
 

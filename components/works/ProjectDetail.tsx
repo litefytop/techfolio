@@ -20,6 +20,7 @@ import OpsWebPreview from './OpsWebPreview'
 import HandoffPreview from './HandoffPreview'
 import PacsPreview from './PacsPreview'
 import LisPreview from './LisPreview'
+import CheckupPreview from './CheckupPreview'
 import BrowserFrame from './BrowserFrame'
 import CloseX from '@/components/ui/CloseX'
 
@@ -35,9 +36,16 @@ export default function ProjectDetail({ project, onClose }: { project: Project; 
   const flow = WORK_FLOWS[project.id]
   const site = project.links.site
   const isOps = project.id === 'ops-web'
-  // 临床工作台 demo：hip-client 影像工作站（pacs）/ 检验工作站（lis）移植为可交互 Web demo
+  // 临床工作台 demo：hip-client 影像工作站（pacs）/ 检验工作站（lis）/ 公卫体检工作站（checkup）移植为可交互 Web demo
   const isClinicalDemo = flow?.clientPreview?.status === 'demo'
-  const clinicalDemo = isClinicalDemo && project.id === 'pacs' ? 'pacs' : isClinicalDemo && project.id === 'lis' ? 'lis' : null
+  const clinicalDemo =
+    isClinicalDemo && project.id === 'pacs'
+      ? 'pacs'
+      : isClinicalDemo && project.id === 'lis'
+        ? 'lis'
+        : isClinicalDemo && project.id === 'checkup'
+          ? 'checkup'
+          : null
   // 默认 tab：ops-web 直接落到后台管理（点击电脑即见完整演示）；其余先看总览
   const defaultMode: Mode = isOps ? 'admin' : 'overview'
   const hasExtra = Boolean(project.extra?.length)
@@ -280,6 +288,10 @@ export default function ProjectDetail({ project, onClose }: { project: Project; 
           ) : mode === 'preview' && clinicalDemo === 'lis' ? (
             <BrowserFrame address="http://hip.local/lis/linked-report" badge="演示数据 · Mock">
               <LisPreview />
+            </BrowserFrame>
+          ) : mode === 'preview' && clinicalDemo === 'checkup' ? (
+            <BrowserFrame address="http://hip.local/checkup/notice" badge="演示数据 · Mock">
+              <CheckupPreview />
             </BrowserFrame>
           ) : mode === 'preview' ? (
             <div className="wf-preview">

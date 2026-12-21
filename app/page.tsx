@@ -7,6 +7,7 @@ import { cn } from '@/ui/litefy/utils'
 import { projectById } from '@/content/projects'
 import { ABOUT } from '@/content/about'
 import { AGENT_SKILLS } from '@/content/skills'
+import { LAB_DEMOS } from '@/content/lab'
 import { COLOPHONE, SHELF_ROOMS } from '@/content/shelf'
 import { SITE } from '@/content/site'
 import { getGroupSlug, getNoteGroups, manualGroupCount, noteCount } from '@/lib/notes'
@@ -20,8 +21,9 @@ import BuildTimeline from '@/components/site/BuildTimeline'
 import StackList from '@/components/site/StackList'
 import SiteFooter from '@/components/site/SiteFooter'
 
-// 技术集主页（/）：作品集 + 笔记入口 + 关于我，单页直出（求职模式：HR 第一屏就是作品）。
-// 笔记正文在 /notes 构建期渲染；联系方式公开邮箱 / GitHub / 微信，姓名与雇主仍不上网。
+// 技术集主页（/）：作品集 + 知识库入口 + 关于我，单页直出（求职模式：HR 第一屏就是作品）。
+// 知识库一栏只放三张入口卡（演示 / 笔记 / 技能），点进各自索引页再分组浏览；
+// 笔记正文在 /notes 构建期渲染，AI 协作技能预览在 /skills，联系方式公开邮箱 / GitHub / 微信，姓名与雇主仍不上网。
 
 const SHELF_PROJECTS = SHELF_ROOMS.map((r) => projectById(r.projectId))
 
@@ -97,35 +99,6 @@ export default function ShelfPage() {
             {SHELF_PROJECTS.map((p) => (
               <WorkCard key={p.id} project={p} />
             ))}
-
-            <a href="/studio/" className="card card-button bg-muted p-6 text-muted-fg">
-              <div className="flex h-full flex-col gap-4">
-                <div className="flex items-start justify-between gap-3">
-                  <span className="font-label text-xs text-foreground">06</span>
-                  <span className="chip bg-background text-foreground">展厅</span>
-                </div>
-                <div className="flex flex-col gap-2">
-                  <h3 className="text-h3 m-0 text-foreground">走进沙盘</h3>
-                  <p className="m-0 text-sm leading-body">
-                    五件作品沿一条走廊布展：四间展房各摆一套系统，走廊报刊架放组件库与手记。点房间地板、工位电脑或报刊架，镜头会飞过去并播放项目；挡住视线的墙自动淡出。
-                  </p>
-                </div>
-                <div className="flex flex-wrap gap-2">
-                  {['自由视角', 'three.js / R3F', '降级兜底'].map((t) => (
-                    <span key={t} className="chip bg-background text-foreground">
-                      {t}
-                    </span>
-                  ))}
-                </div>
-                <div className="mt-auto flex items-center justify-between gap-3 border-t border-border pt-4">
-                  <span className="font-label text-[0.6875rem]">桌面端键鼠操作</span>
-                  <span className="inline-flex shrink-0 items-center gap-1 font-label text-[0.6875rem] text-primary-independent">
-                    进入沙盘
-                    <IconArrowUpRight className="size-3.5" />
-                  </span>
-                </div>
-              </div>
-            </a>
           </div>
         </Section>
 
@@ -150,83 +123,94 @@ export default function ShelfPage() {
         </Section>
 
         <Section
-          id="skills"
+          id="knowledge"
           no="04"
-          label="AGENT SKILLS"
-          title="AI 协作技能"
-          lead="把重复的 AI 协作动作沉淀成可复用的 Agent Skills：通用规约写在 SKILL.md，项目地址与取值域留在 references 配置里。"
-        >
-          <div className="grid gap-4 sm:grid-cols-2">
-            {AGENT_SKILLS.map((s, i) => (
-              <article key={s.id} className="card bg-card p-6 text-card-fg">
-                <div className="flex h-full flex-col gap-4">
-                  <div className="flex items-start justify-between gap-3">
-                    <span className="font-label text-xs text-primary-independent">{String(i + 1).padStart(2, '0')}</span>
-                    <span className="chip bg-muted text-muted-fg">{s.role}</span>
-                  </div>
-                  <div className="flex flex-col gap-2">
-                    <h3 className="text-h3 m-0">{s.name}</h3>
-                    <p className="m-0 text-sm leading-body typo-secondary">{s.summary}</p>
-                  </div>
-                  <ul className="m-0 flex flex-col gap-1 p-0 text-xs leading-5 typo-secondary">
-                    {s.points.map((p) => (
-                      <li key={p} className="list-none">
-                        · {p}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              </article>
-            ))}
-          </div>
-        </Section>
-
-        <Section
-          id="notes"
-          no="05"
-          label="NOTES"
-          title="笔记与手册"
-          lead="飞书文档同步的公开写作档案：五件作品背后的协议、管线与算法推导，构建期渲染，零运行时请求。"
+          label="KNOWLEDGE"
+          title="知识库"
+          lead="三类沉淀各走一张入口卡：算法可视化看过程，笔记与手册讲原理，AI 协作技能看规约；点进卡片后按各自的索引与分组浏览。"
         >
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-            {NOTE_GROUPS.map((g, i) => (
-              <a key={g.key} href={`/notes/group/${getGroupSlug(g.key)}/`} className="card card-button bg-muted p-6 text-muted-fg">
-                <div className="flex h-full flex-col gap-4">
-                  <div className="flex items-start justify-between gap-3">
-                    <span className="font-label text-xs text-foreground">{String(i + 1).padStart(2, '0')}</span>
-                    <span className="chip bg-background text-foreground">{g.notes.length} 篇</span>
-                  </div>
-                  <div className="flex flex-col gap-2">
-                    <h3 className="text-h3 m-0 text-foreground">{g.key}</h3>
-                    <p className="m-0 text-sm leading-body">{g.tagline}</p>
-                  </div>
-                  <div className="mt-auto flex items-center justify-between gap-3 border-t border-border pt-4">
-                    <span className="font-label text-[0.6875rem]">公开镜像 · 构建期渲染</span>
-                    <span className="inline-flex shrink-0 items-center gap-1 font-label text-[0.6875rem] text-primary-independent">
-                      查看分组
-                      <IconArrowUpRight className="size-3.5" />
-                    </span>
-                  </div>
+            <a href="/lab/" className="card card-button bg-card p-6 text-card-fg">
+              <div className="flex h-full flex-col gap-4">
+                <div className="flex items-start justify-between gap-3">
+                  <span className="font-label text-xs text-primary-independent">LAB</span>
+                  <span className="chip bg-muted text-muted-fg">{LAB_DEMOS.length} 件</span>
                 </div>
-              </a>
-            ))}
+                <div className="flex flex-col gap-2">
+                  <h3 className="text-h3 m-0">算法可视化</h3>
+                  <p className="m-0 text-sm leading-body typo-secondary">
+                    把算法做成能暂停、单步、拖进度的零依赖页面：一个算法一个页面，先看过程，推导留在笔记里对照着读。
+                  </p>
+                </div>
+                <ul className="m-0 flex flex-col gap-1 p-0 text-xs leading-5 typo-secondary">
+                  {LAB_DEMOS.slice(0, 3).map((d) => (
+                    <li key={d.id} className="list-none">
+                      · {d.name}
+                    </li>
+                  ))}
+                </ul>
+                <div className="mt-auto flex items-center justify-between gap-3 border-t border-border pt-4">
+                  <span className="font-label text-[0.6875rem] typo-secondary">单步 · 播放 · 拖进度条</span>
+                  <span className="inline-flex shrink-0 items-center gap-1 font-label text-[0.6875rem] text-primary-independent">
+                    进入算法可视化
+                    <IconArrowUpRight className="size-3.5" />
+                  </span>
+                </div>
+              </div>
+            </a>
 
             <a href="/notes/" className="card card-button bg-card p-6 text-card-fg">
               <div className="flex h-full flex-col gap-4">
                 <div className="flex items-start justify-between gap-3">
-                  <span className="font-label text-xs text-foreground">06</span>
-                  <span className="chip bg-muted text-muted-fg">全部</span>
+                  <span className="font-label text-xs text-primary-independent">NOTES</span>
+                  <span className="chip bg-muted text-muted-fg">{noteCount()} 篇</span>
                 </div>
                 <div className="flex flex-col gap-2">
-                  <h3 className="text-h3 m-0">全部笔记</h3>
-                  <p className="m-0 text-sm leading-body">
-                    共 {noteCount()} 篇：DICOM 速查、点云手册、WebGPU 实战、算法题解与开发日志，章节按写作顺序排。
+                  <h3 className="text-h3 m-0">笔记与手册</h3>
+                  <p className="m-0 text-sm leading-body typo-secondary">
+                    飞书文档同步的公开写作档案：协议速查、渲染管线与算法推导，进入后按 {NOTE_GROUPS.length} 个分组浏览。
                   </p>
                 </div>
+                <div className="flex flex-wrap gap-2">
+                  {NOTE_GROUPS.slice(0, 4).map((g) => (
+                    <span key={g.key} className="chip bg-muted text-muted-fg">
+                      {g.key}
+                    </span>
+                  ))}
+                </div>
                 <div className="mt-auto flex items-center justify-between gap-3 border-t border-border pt-4">
-                  <span className="font-label text-[0.6875rem]">Shiki 高亮 · KaTeX 公式</span>
+                  <span className="font-label text-[0.6875rem] typo-secondary">Shiki 高亮 · KaTeX 公式</span>
                   <span className="inline-flex shrink-0 items-center gap-1 font-label text-[0.6875rem] text-primary-independent">
-                    打开笔记索引
+                    进入分组
+                    <IconArrowUpRight className="size-3.5" />
+                  </span>
+                </div>
+              </div>
+            </a>
+
+            <a href="/skills/" className="card card-button bg-card p-6 text-card-fg">
+              <div className="flex h-full flex-col gap-4">
+                <div className="flex items-start justify-between gap-3">
+                  <span className="font-label text-xs text-primary-independent">SKILLS</span>
+                  <span className="chip bg-muted text-muted-fg">{AGENT_SKILLS.length} 个</span>
+                </div>
+                <div className="flex flex-col gap-2">
+                  <h3 className="text-h3 m-0">AI 协作技能</h3>
+                  <p className="m-0 text-sm leading-body typo-secondary">
+                    把重复的 AI 协作动作沉淀成可复用的 Agent Skills：通用规约写在 SKILL.md，项目地址与取值域留在 references。
+                  </p>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {AGENT_SKILLS.map((s) => (
+                    <span key={s.id} className="chip bg-muted text-muted-fg">
+                      {s.role}
+                    </span>
+                  ))}
+                </div>
+                <div className="mt-auto flex items-center justify-between gap-3 border-t border-border pt-4">
+                  <span className="font-label text-[0.6875rem] typo-secondary">简介 + Gitee 仓库 · npx skills 可拉取</span>
+                  <span className="inline-flex shrink-0 items-center gap-1 font-label text-[0.6875rem] text-primary-independent">
+                    查看技能
                     <IconArrowUpRight className="size-3.5" />
                   </span>
                 </div>
@@ -237,7 +221,7 @@ export default function ShelfPage() {
 
         <Section
           id="about"
-          no="06"
+          no="05"
           label="ABOUT"
           title="关于我"
           lead="求职模式：联系方式与兴趣摊开写清楚，其余边界照旧。"
@@ -334,6 +318,10 @@ export default function ShelfPage() {
                 笔记索引
                 <IconArrowUpRight className="size-4" />
               </a>
+              <a className={buttonVariants.text} href="/skills/">
+                查看技能
+                <IconArrowUpRight className="size-4" />
+              </a>
               <a className={buttonVariants.text} href="/studio/">
                 去沙盘看看
                 <IconArrowUpRight className="size-4" />
@@ -348,4 +336,3 @@ export default function ShelfPage() {
     </div>
   )
 }
-

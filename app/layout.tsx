@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from 'next'
 
+import ThemeBoot from '@/components/site/ThemeBoot'
+
 // 根布局只负责文档骨架与元信息。
 // 两套样式各自在自己的路由段加载：主页 = app/site.css（Tailwind + Litefy），
 // /studio 与 /studio3d = app/globals.css（展厅的未分层样式），避免通用类名互相覆盖。
@@ -20,15 +22,11 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="zh-CN" data-brand="indigo" suppressHydrationWarning>
-      <head>
-        {/* 在首帧前恢复主题，避免暗色偏好下先闪一下亮色。 */}
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `try{if(localStorage.getItem('cc-theme')==='dark')document.documentElement.classList.add('dark')}catch(e){}`,
-          }}
-        />
-      </head>
-      <body>{children}</body>
+      <body>
+        {/* 首帧前恢复主题（脚本由 useServerInsertedHTML 在预渲染时写入 HTML，见组件内注释） */}
+        <ThemeBoot />
+        {children}
+      </body>
     </html>
   )
 }

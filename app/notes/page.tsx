@@ -30,8 +30,8 @@ export default function NotesPage() {
           全部在构建期渲染——Shiki 高亮、KaTeX 公式，页面生成之后运行时零请求。
         </p>
         <div className="mt-8 flex flex-wrap items-center gap-3">
-          <a className={buttonVariants.primary} href="/">
-            回到作品集
+          <a className={buttonVariants.primary} href="/#knowledge">
+            回到知识库
             <IconArrowUpRight className="size-4" />
           </a>
           <span className="font-label text-[0.6875rem] leading-5 typo-secondary">
@@ -91,10 +91,16 @@ export default function NotesPage() {
               <h3 className="text-h3 m-0 text-foreground">看完了笔记？回走廊看看作品本身</h3>
               <p className="m-0 text-sm leading-body">四间展房与走廊报刊架按真实动线布展，笔记里的协议与管线都能在作品里对上号。</p>
             </div>
-            <a className={cn(buttonVariants.primary, 'shrink-0')} href="/">
-              浏览技术集
-              <IconArrowUpRight className="size-4" />
-            </a>
+            <div className="flex flex-wrap items-center gap-3">
+              <a className={cn(buttonVariants.outline, 'shrink-0')} href="/lab/">
+                去算法可视化看过程
+                <IconArrowUpRight className="size-4" />
+              </a>
+              <a className={cn(buttonVariants.primary, 'shrink-0')} href="/#knowledge">
+                回到知识库
+                <IconArrowUpRight className="size-4" />
+              </a>
+            </div>
           </div>
         </div>
       </div>

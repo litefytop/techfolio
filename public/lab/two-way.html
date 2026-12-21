@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Two-Way 字符串匹配可视化</title>
+<style>
+  :root {
+    --bg: #f3f5fb;
+    --card: #ffffff;
+    --ink: #0f172a;
+    --ink-2: #475569;
+    --ink-3: #94a3b8;
+    --line: #e2e8f0;
+    --line-strong: #cbd5e1;
+    --brand: #4f46e5;
+    --brand-soft: #eef2ff;
+    --brand-ink: #3730a3;
+    --green: #16a34a;
+    --green-bg: #dcfce7;
+    --green-line: #4ade80;
+    --red: #dc2626;
+    --red-bg: #fee2e2;
+    --red-line: #f87171;
+    --amber: #d97706;
+    --amber-deep: #92400e;
+    --amber-bg: #fef3c7;
+    --amber-line: #fbbf24;
+    --violet: #7c3aed;
+    --violet-bg: #ede9fe;
+    --violet-line: #a78bfa;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  html { overflow-y: scroll; } /* 始终保留纵向滚动条槽位，避免内容变化时横向抖动 */
+  body { background: var(--bg); color: var(--ink); font-family: var(--sans); font-size: 14px; line-height: 1.6; -webkit-font-smoothing: antialiased; }
+  .page { max-width: 1120px; margin: 0 auto; padding: 28px 20px 48px; display: flex; flex-direction: column; gap: 16px; }
+  .hero h1 { margin: 0; font-size: 26px; letter-spacing: 0; line-height: 1.2; }
+  .hero .sub { margin: 8px 0 0; color: var(--ink-2); max-width: 760px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px; box-shadow: 0 1px 2px rgba(15, 23, 42, .04); }
+  .input-card { display: flex; flex-direction: column; gap: 12px; }
+  .fields { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) auto; gap: 12px; align-items: end; }
+  .field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+  .field label { font-size: 12px; font-weight: 600; color: var(--ink-2); }
+  input[type="text"] { height: 38px; padding: 0 12px; border: 1px solid var(--line-strong); border-radius: 10px; font-family: var(--mono); font-size: 14px; color: var(--ink); background: #fff; outline: none; width: 100%; }
+  input[type="text"]:focus { border-color: var(--brand); box-shadow: 0 0 0 3px rgba(79, 70, 229, .14); }
+  .btn { height: 34px; padding: 0 12px; border: 1px solid var(--line-strong); border-radius: 9px; background: #fff; color: var(--ink); font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+  .btn:hover { background: #f8fafc; }
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
+  .btn-primary { background: var(--brand); border-color: var(--brand); color: #fff; }
+  .btn-primary:hover { background: #4338ca; }
+  .btn-play { min-width: 96px; }
+  .presets { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 12px; color: var(--ink-2); }
+  .chip-btn { height: 28px; padding: 0 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--bg); color: var(--ink-2); font-family: inherit; font-size: 12px; cursor: pointer; }
+  .chip-btn:hover { border-color: var(--brand); color: var(--brand-ink); background: var(--brand-soft); }
+  .input-error { color: var(--red); font-size: 12px; }
+  .stage-card { display: flex; flex-direction: column; gap: 14px; }
+  .stats { display: flex; flex-wrap: nowrap; overflow-x: auto; min-height: 30px; gap: 8px; scrollbar-width: none; }
+  .stats::-webkit-scrollbar { display: none; }
+  .stat { flex: 0 0 auto; display: inline-flex; align-items: baseline; gap: 6px; padding: 4px 10px; border-radius: 999px; background: var(--bg); border: 1px solid var(--line); font-size: 12px; color: var(--ink-2); white-space: nowrap; }
+  .stat b { font-family: var(--mono); font-weight: 600; color: var(--ink); }
+  .stat.is-true { background: var(--green-bg); border-color: var(--green-line); color: var(--green); }
+  .stat.is-false { background: var(--amber-bg); border-color: var(--amber-line); color: var(--amber-deep); }
+  .stat.is-memory { background: var(--violet-bg); border-color: var(--violet-line); color: var(--violet); }
+  .stage-wrap { overflow-x: auto; padding-bottom: 4px; }
+  .stage { min-width: max-content; display: flex; flex-direction: column; gap: 10px; }
+  .group { display: flex; flex-direction: column; gap: 4px; }
+  .row-label { font-size: 11px; color: var(--ink-2); font-weight: 600; display: flex; align-items: center; gap: 8px; }
+  .row-label .hint { font-weight: 400; color: var(--ink-3); }
+  .ptr-row, .row-body { display: flex; gap: 4px; }
+  .ptr-row { height: 18px; }
+  .pcell { width: 34px; height: 18px; position: relative; flex: 0 0 auto; }
+  .tag { position: absolute; left: 50%; top: 0; transform: translateX(-50%); font-size: 10px; line-height: 16px; font-family: var(--mono); font-weight: 700; white-space: nowrap; padding: 0 5px; border-radius: 4px; }
+  .tag.window { color: var(--brand-ink); background: var(--brand-soft); }
+  .tag.cut { color: var(--amber-deep); background: var(--amber-bg); }
+  .tag.memory { color: var(--violet); background: var(--violet-bg); }
+  .tag.scan { color: var(--brand-ink); background: #e0e7ff; }
+  .cell { width: 34px; height: 46px; flex: 0 0 auto; border-radius: 8px; border: 1.5px solid var(--line); background: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; position: relative; transition: background .12s, border-color .12s, transform .12s; }
+  .cell .ch { font-family: var(--mono); font-size: 15px; font-weight: 700; line-height: 18px; }
+  .cell .idx { font-family: var(--mono); font-size: 9px; line-height: 11px; color: var(--ink-3); }
+  .cell.in-window { background: #f8faff; border-color: #c7d2fe; }
+  .cell.left-part { background: var(--amber-bg); border-color: var(--amber-line); }
+  .cell.right-part { background: var(--violet-bg); border-color: var(--violet-line); }
+  .cell.matched { background: var(--green-bg); border-color: var(--green-line); }
+  .cell.matched .idx { color: #15803d; }
+  .cell.mismatch { background: var(--red-bg); border-color: var(--red-line); }
+  .cell.mismatch .idx { color: var(--red); }
+  .cell.scan { box-shadow: 0 0 0 2.5px rgba(79, 70, 229, .55); transform: translateY(-1px); z-index: 1; }
+  .cell.cut-cell { border-color: var(--amber-line); }
+  .cell.dim { opacity: .55; }
+  .legend { display: flex; flex-wrap: wrap; gap: 12px; font-size: 12px; color: var(--ink-2); padding-top: 10px; border-top: 1px dashed var(--line); }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .sw { width: 12px; height: 12px; border-radius: 3px; border: 1.5px solid var(--line-strong); display: inline-block; }
+  .sw.left { background: var(--amber-bg); border-color: var(--amber-line); }
+  .sw.right { background: var(--violet-bg); border-color: var(--violet-line); }
+  .sw.ok { background: var(--green-bg); border-color: var(--green-line); }
+  .sw.bad { background: var(--red-bg); border-color: var(--red-line); }
+  .explain-card { display: flex; flex-direction: column; gap: 8px; }
+  /* 离屏副本：逐帧量出说明卡最高的一帧，把高度锁死，播放时卡片不忽大忽小 */
+  .explain-ghost { position: absolute !important; left: -9999px; top: 0; visibility: hidden; pointer-events: none; box-shadow: none; transition: none; }
+  .explain-top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 12px; color: var(--ink-2); }
+  .step-no { font-family: var(--mono); font-weight: 600; color: var(--ink); }
+  .step-kind { padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; background: var(--bg); color: var(--ink-2); border: 1px solid var(--line); }
+  .kind-match { background: var(--green-bg); border-color: var(--green-line); color: var(--green); }
+  .kind-mismatch { background: var(--red-bg); border-color: var(--red-line); color: var(--red); }
+  .kind-shift { background: var(--amber-bg); border-color: var(--amber-line); color: var(--amber-deep); }
+  .kind-found { background: var(--brand-soft); border-color: #c7d2fe; color: var(--brand-ink); }
+  .step-title { margin: 0; font-size: 17px; line-height: 1.35; }
+  .step-desc { margin: 0; color: var(--ink-2); min-height: 44px; }
+  .formula { background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font-family: var(--mono); font-size: 13px; color: var(--brand-ink); overflow-x: auto; white-space: pre-wrap; word-break: break-word; }
+  .playback-card { display: flex; flex-direction: column; gap: 12px; }
+  .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .spacer { flex: 1 1 auto; }
+  .speed-label { font-size: 12px; color: var(--ink-2); }
+  .seg { display: inline-flex; border: 1px solid var(--line-strong); border-radius: 9px; overflow: hidden; }
+  .seg button { height: 30px; padding: 0 10px; border: 0; border-right: 1px solid var(--line); background: #fff; color: var(--ink-2); font-family: inherit; font-size: 12px; cursor: pointer; }
+  .seg button:last-child { border-right: 0; }
+  .seg button.is-active { background: var(--brand); color: #fff; }
+  .scrubber-row { display: flex; align-items: center; gap: 10px; font-family: var(--mono); font-size: 12px; color: var(--ink-2); }
+  input[type="range"] { flex: 1 1 auto; accent-color: var(--brand); }
+  .badge { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; }
+  .badge.true { background: var(--green-bg); color: var(--green); border: 1px solid var(--green-line); }
+  .badge.false { background: var(--amber-bg); color: var(--amber-deep); border: 1px solid var(--amber-line); }
+  @media (max-width: 720px) {
+    .fields { grid-template-columns: 1fr; }
+    .hero h1 { font-size: 22px; }
+    .cell, .pcell { width: 30px; }
+    .cell { height: 42px; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="hero">
+    <h1>Two-Way 字符串匹配可视化</h1>
+    <p class="sub">先用 <code>maxSuffixLess</code> / <code>maxSuffixGreater</code> 求出切点 <code>cutPos</code> 与周期 <code>period</code>，把模式串切成左串和右串；搜索时先向右扫右串、再从右向左扫左串。右串失配小步跳，左扫结束后大步跳一个 <code>period</code>，整体线性 O(n + m)。</p>
+  </header>
+
+  <section class="card input-card">
+    <div class="fields">
+      <div class="field">
+        <label for="textInput">主串 y（text）</label>
+        <input id="textInput" type="text" spellcheck="false" autocomplete="off" placeholder="例如 GCATCGCAGAGAGTATACAGTACG">
+      </div>
+      <div class="field">
+        <label for="patInput">模式串 x（pattern）</label>
+        <input id="patInput" type="text" spellcheck="false" autocomplete="off" placeholder="例如 GCAGAGAG">
+      </div>
+      <button id="applyBtn" class="btn btn-primary" type="button">生成演示</button>
+    </div>
+    <div class="presets" id="presets">
+      <span>示例：</span>
+      <button type="button" class="chip-btn" data-text="GCATCGCAGAGAGTATACAGTACG" data-pat="GCAGAGAG">假分支 · GCAGAGAG</button>
+      <button type="button" class="chip-btn" data-text="ABABABABAB" data-pat="ABAB">真分支 · ABAB</button>
+      <button type="button" class="chip-btn" data-text="GEEKSFORGEEKS" data-pat="EKS">经典 · EKS</button>
+      <button type="button" class="chip-btn" data-text="ABCDABDABCDABD" data-pat="ABCDABD">命中示例</button>
+    </div>
+    <div class="input-error" id="inputError" role="alert" hidden></div>
+  </section>
+
+  <section class="card stage-card">
+    <div class="stats" id="stats"></div>
+    <div class="stage-wrap">
+      <div class="stage">
+        <div class="group">
+          <div class="row-label">主串 y <span class="hint">窗口 window 覆盖 [window, window + m - 1]</span></div>
+          <div class="ptr-row" id="ptrText"></div>
+          <div class="row-body" id="rowText"></div>
+        </div>
+        <div class="group">
+          <div class="row-label">模式串 x <span class="hint">左串 x[0..cutPos] · 右串 x[cutPos+1..m-1]</span></div>
+          <div class="ptr-row" id="ptrPat"></div>
+          <div class="row-body" id="rowPat"></div>
+        </div>
+      </div>
+    </div>
+    <div class="legend">
+      <span><i class="sw left"></i>左串 x[0..cutPos]</span>
+      <span><i class="sw right"></i>右串 x[cutPos+1..m-1]</span>
+      <span><i class="sw ok"></i>已确认相等</span>
+      <span><i class="sw bad"></i>失配</span>
+      <span>scanPos：当前扫描位置</span>
+      <span>memory：左串已确认匹配到的最右下标（仅真分支）</span>
+    </div>
+  </section>
+
+  <section class="card explain-card" aria-live="polite">
+    <div class="explain-top">
+      <span class="step-no" id="stepNo">第 1 / 1 步</span>
+      <span class="step-kind" id="stepKind">准备</span>
+      <span id="stepPhase"></span>
+    </div>
+    <h2 class="step-title" id="stepTitle">—</h2>
+    <p class="step-desc" id="stepDesc">—</p>
+    <div class="formula" id="formula">—</div>
+  </section>
+
+  <section class="card playback-card">
+    <div class="controls">
+      <button class="btn" id="resetBtn" type="button" title="回到第一步 (Home)">↺ 重置</button>
+      <button class="btn" id="prevBtn" type="button" title="上一步 (←)">◀ 上一步</button>
+      <button class="btn btn-primary btn-play" id="playBtn" type="button" title="播放 / 暂停 (空格)">▶ 播放</button>
+      <button class="btn" id="nextBtn" type="button" title="下一步 (→)">下一步 ▶</button>
+      <button class="btn" id="endBtn" type="button" title="跳到最后一步 (End)">⏭ 末尾</button>
+      <span class="spacer"></span>
+      <span class="speed-label">速度</span>
+      <div class="seg" id="speedSeg">
+        <button type="button" data-speed="0.5">0.5×</button>
+        <button type="button" data-speed="1" class="is-active">1×</button>
+        <button type="button" data-speed="2">2×</button>
+        <button type="button" data-speed="4">4×</button>
+      </div>
+    </div>
+    <div class="scrubber-row">
+      <span id="stepCur">0</span>
+      <input type="range" id="scrubber" min="0" max="0" value="0" step="1" aria-label="步骤进度">
+      <span id="stepTotal">0</span>
+    </div>
+  </section>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  // ===== 算法模拟：严格按 Two-Way 的 Go 实现逐步记录状态 =====
+  function maxSuffix(pattern, m, greater) {
+    var best = -1, cand = 0, off = 1, period = 1;
+    while (cand + off < m) {
+      var c = pattern[cand + off], b = pattern[best + off];
+      var skip = greater ? c > b : c < b;
+      var take = greater ? c < b : c > b;
+      if (skip) { cand += off; off = 1; period = cand - best; }
+      else if (c === b) {
+        if (off !== period) off++;
+        else { cand += period; off = 1; }
+      } else if (take) { best = cand; cand = best + 1; off = 1; period = 1; }
+    }
+    return { pos: best, period: period };
+  }
+
+  function buildSteps(text, pattern) {
+    var n = text.length, m = pattern.length;
+    var steps = [];
+    var less = maxSuffix(pattern, m, false);
+    var greater = maxSuffix(pattern, m, true);
+
+    var cutPos = less.pos, period = less.period;
+    if (greater.pos > less.pos) { cutPos = greater.pos; period = greater.period; }
+
+    var isPeriodic = true;
+    for (var k = 0; k <= cutPos; k++) {
+      if (pattern[k] !== pattern[period + k]) { isPeriodic = false; break; }
+    }
+    var leftStr = cutPos >= 0 ? pattern.slice(0, cutPos + 1) : '(空)';
+    var rightStr = cutPos + 1 <= m - 1 ? pattern.slice(cutPos + 1) : '(空)';
+    var branch = isPeriodic ? '真分支' : '假分支';
+
+    var base = {
+      phase: '预处理', kind: 'neutral', title: '', desc: '', formula: '',
+      window: -1, memory: -1, scanPos: null, dir: null,
+      matched: [], mismatchAt: null, cutPos: cutPos, period: period, branch: branch, isPeriodic: isPeriodic
+    };
+    function pre(partial) {
+      var s = Object.assign({}, base, partial);
+      s.matched = (partial.matched || []).slice();
+      steps.push(s);
+    }
+    function push(partial) {
+      var s = Object.assign({}, base, { phase: '搜索' }, partial);
+      s.matched = (partial.matched || []).slice();
+      steps.push(s);
+    }
+
+    pre({
+      kind: 'neutral', title: '预处理 1：求两个候选切点',
+      desc: 'maxSuffixLess 在「<= 意义」下求最大后缀，maxSuffixGreater 在「>= 意义」下求最大后缀，各自带回一个周期。',
+      formula: 'maxSuffixLess    → posLess = ' + less.pos + '，periodLess = ' + less.period + '\nmaxSuffixGreater → posGreater = ' + greater.pos + '，periodGreater = ' + greater.period
+    });
+    pre({
+      kind: 'shift', title: '预处理 2：取更靠右的切点',
+      desc: '比较 posLess 与 posGreater，取更大的那个作为切点 cutPos，周期取它对应的 period。',
+      formula: (less.pos > greater.pos ? 'posLess(' + less.pos + ') > posGreater(' + greater.pos + ')' : 'posGreater ≥ posLess') + ' → cutPos = ' + cutPos + '，period = ' + period
+    });
+    pre({
+      kind: 'shift', title: '预处理 3：切分左右串',
+      desc: '左串是 x[0..cutPos]（包含切点字符），右串是 x[cutPos+1..m-1]。搜索时总是先扫右串、再从右向左扫左串。',
+      formula: '左串 x[0..' + cutPos + '] = ' + leftStr + '\n右串 x[' + (cutPos + 1) + '..' + (m - 1) + '] = ' + rightStr
+    });
+    pre({
+      kind: isPeriodic ? 'match' : 'mismatch',
+      title: '预处理 4：周期判定 → ' + branch,
+      desc: isPeriodic
+        ? 'x[0..cutPos] 与 x[period..period+cutPos] 完全相等：模式串以 period 为周期，走真分支，可以用 memory 记忆已确认匹配的左段。'
+        : 'x[0..cutPos] 与 x[period..period+cutPos] 不相等：走假分支，没有 memory，安全大步长重算为 max(cutPos+1, m-cutPos-1)+1。',
+      formula: isPeriodic
+        ? 'x[0..' + cutPos + '] == x[' + period + '..' + (period + cutPos) + '] → 真分支（有周期），period = ' + period
+        : 'x[0..' + cutPos + '] != x[' + period + '..' + (period + cutPos) + '] → 假分支（无周期），重算 period = max(' + (cutPos + 1) + ', ' + (m - cutPos - 1) + ') + 1'
+    });
+
+    var win = 0, mem = -1;
+
+    if (isPeriodic) {
+      push({
+        kind: 'neutral', title: '搜索起点（真分支）', window: win, memory: mem,
+        desc: 'window = 0 表示模式串对齐主串第 0 位；memory = -1 表示左串还没有已确认匹配的部分。',
+        formula: 'window = 0，memory = -1，period = ' + period
+      });
+
+      while (win <= n - m) {
+        var rStart = Math.max(cutPos, mem) + 1;
+        var matched = [];
+        push({
+          kind: 'neutral', title: '右扫：从 max(cutPos, memory) + 1 开始', window: win, memory: mem,
+          scanPos: rStart, dir: 'right',
+          desc: '先向右扫右串。起点取 max(cutPos, memory) + 1：有 memory 时，之前已确认匹配的部分不重扫。',
+          formula: 'scanPos = max(' + cutPos + ', ' + mem + ') + 1 = ' + rStart
+        });
+
+        var r = rStart;
+        while (r < m) {
+          var pc = pattern[r], tc = text[win + r];
+          if (pc === tc) {
+            matched.push(r);
+            push({
+              kind: 'match', title: '右扫比较：相等', window: win, memory: mem, scanPos: r, dir: 'right',
+              matched: matched,
+              desc: 'x[' + r + '] 与 y[' + (win + r) + '] 相等，右扫继续前进一位。',
+              formula: 'x[' + r + '] = ' + pc + ' == y[' + (win + r) + '] = ' + tc + ' → scanPos++'
+            });
+            r++;
+          } else {
+            push({
+              kind: 'mismatch', title: '右扫比较：失配', window: win, memory: mem, scanPos: r, dir: 'right',
+              matched: matched, mismatchAt: r,
+              desc: '右串在第 ' + r + ' 位失配。窗口右移 scanPos - cutPos 位（已尝试的右串长度），memory 清空。',
+              formula: 'x[' + r + '] = ' + pc + ' != y[' + (win + r) + '] = ' + tc + ' → window += ' + r + ' - ' + cutPos + ' = ' + (r - cutPos) + '，memory = -1'
+            });
+            break;
+          }
+        }
+
+        if (r >= m) {
+          push({
+            kind: 'neutral', title: '右串全部匹配 → 左扫', window: win, memory: mem, scanPos: cutPos, dir: 'left',
+            matched: matched,
+            desc: '右串确认匹配。改从切点 cutPos 向左扫左串，只扫到 memory 为止（memory 左侧之前已确认匹配）。',
+            formula: 'scanPos = cutPos = ' + cutPos + '，向左扫到 memory = ' + mem
+          });
+          var l = cutPos;
+          while (l > mem) {
+            var lp = pattern[l], lt = text[win + l];
+            if (lp === lt) {
+              matched.push(l);
+              push({
+                kind: 'match', title: '左扫比较：相等', window: win, memory: mem, scanPos: l, dir: 'left',
+                matched: matched,
+                desc: 'x[' + l + '] 与 y[' + (win + l) + '] 相等，左扫继续向左一位。',
+                formula: 'x[' + l + '] = ' + lp + ' == y[' + (win + l) + '] = ' + lt + ' → scanPos--'
+              });
+              l--;
+            } else {
+              push({
+                kind: 'mismatch', title: '左扫比较：失配', window: win, memory: mem, scanPos: l, dir: 'left',
+                matched: matched, mismatchAt: l,
+                desc: '左串失配。因为模式串以 period 为周期，整个模式串可以右移一个 period；右移后左端 m - period 个字符已确认匹配，更新 memory。',
+                formula: 'x[' + l + '] = ' + lp + ' != y[' + (win + l) + '] = ' + lt + ' → window += ' + period + '，memory = m - period - 1 = ' + (m - period - 1)
+              });
+              break;
+            }
+          }
+
+          if (l <= mem) {
+            push({
+              kind: 'found', title: '匹配成功！', window: win, memory: mem, scanPos: l, dir: 'left',
+              matched: matched.concat(range(0, m - 1)),
+              desc: '左右串都确认匹配，模式串完整出现在主串位置 ' + win + '。',
+              formula: '返回 window = ' + win + '（y[' + win + '..' + (win + m - 1) + '] == x[0..' + (m - 1) + ']）'
+            });
+            return steps;
+          }
+
+          var oldWin = win;
+          win += period;
+          var nextMem = m - period - 1;
+          push({
+            kind: 'shift', title: '左扫失配：右移一个 period', window: win, memory: nextMem,
+            scanPos: null, dir: null,
+            desc: '左扫结束（失配），窗口右移一个 period，并设置 memory = m - period - 1：右移后左端这一段仍然匹配。',
+            formula: 'window：' + oldWin + ' → ' + win + '（+' + period + '），memory = ' + m + ' - ' + period + ' - 1 = ' + nextMem
+          });
+          mem = nextMem;
+        } else {
+          var shift = r - cutPos;
+          var oldWin2 = win;
+          win += shift;
+          mem = -1;
+          push({
+            kind: 'shift', title: '右扫失配：小步右移', window: win, memory: -1,
+            scanPos: null, dir: null,
+            desc: '窗口右移 scanPos - cutPos 位；窗口变了，memory 作废清成 -1。',
+            formula: 'window：' + oldWin2 + ' → ' + win + '（+' + (r - cutPos) + ' = scanPos ' + r + ' - cutPos ' + cutPos + '），memory = -1'
+          });
+        }
+      }
+    } else {
+      var safePeriod = Math.max(cutPos + 1, m - cutPos - 1) + 1;
+      period = safePeriod;
+      base.period = period;
+      push({
+        kind: 'shift', title: '假分支：重算安全大步长 period', window: 0, memory: -1,
+        desc: '无周期，没有 memory 机制；period 重算为 max(cutPos+1, m-cutPos-1) + 1，保证不漏匹配。',
+        formula: 'period = max(' + (cutPos + 1) + ', ' + (m - cutPos - 1) + ') + 1 = ' + safePeriod
+      });
+      push({
+        kind: 'neutral', title: '搜索起点（假分支）', window: 0, memory: -1,
+        desc: 'window = 0。右扫每次固定从 cutPos + 1 开始，左扫必须一路扫到下标 -1。',
+        formula: 'window = 0，period = ' + safePeriod
+      });
+
+      while (win <= n - m) {
+        var matchedF = [];
+        var r0 = cutPos + 1;
+        push({
+          kind: 'neutral', title: '右扫：固定从 cutPos + 1 开始', window: win, memory: -1,
+          scanPos: r0, dir: 'right', matched: matchedF,
+          desc: '假分支没有 memory，右扫每次都从 cutPos + 1 开始向右扫右串。',
+          formula: 'scanPos = cutPos + 1 = ' + r0
+        });
+        var rf = r0;
+        while (rf < m) {
+          var pcf = pattern[rf], tcf = text[win + rf];
+          if (pcf === tcf) {
+            matchedF.push(rf);
+            push({
+              kind: 'match', title: '右扫比较：相等', window: win, memory: -1, scanPos: rf, dir: 'right',
+              matched: matchedF,
+              desc: 'x[' + rf + '] 与 y[' + (win + rf) + '] 相等，右扫继续前进一位。',
+              formula: 'x[' + rf + '] = ' + pcf + ' == y[' + (win + rf) + '] = ' + tcf + ' → scanPos++'
+            });
+            rf++;
+          } else {
+            push({
+              kind: 'mismatch', title: '右扫比较：失配', window: win, memory: -1, scanPos: rf, dir: 'right',
+              matched: matchedF, mismatchAt: rf,
+              desc: '右串失配。窗口右移 scanPos - cutPos 位。',
+              formula: 'x[' + rf + '] = ' + pcf + ' != y[' + (win + rf) + '] = ' + tcf + ' → window += ' + rf + ' - ' + cutPos + ' = ' + (rf - cutPos)
+            });
+            break;
+          }
+        }
+
+        if (rf >= m) {
+          push({
+            kind: 'neutral', title: '右串全部匹配 → 左扫', window: win, memory: -1, scanPos: cutPos, dir: 'left',
+            matched: matchedF,
+            desc: '右串确认匹配，从 cutPos 向左扫左串；假分支没有 memory，要扫到下标 -1 为止。',
+            formula: 'scanPos = cutPos = ' + cutPos + '，向左扫到 -1'
+          });
+          var lf = cutPos;
+          while (lf >= 0) {
+            var lpf = pattern[lf], ltf = text[win + lf];
+            if (lpf === ltf) {
+              matchedF.push(lf);
+              push({
+                kind: 'match', title: '左扫比较：相等', window: win, memory: -1, scanPos: lf, dir: 'left',
+                matched: matchedF,
+                desc: 'x[' + lf + '] 与 y[' + (win + lf) + '] 相等，左扫继续向左一位。',
+                formula: 'x[' + lf + '] = ' + lpf + ' == y[' + (win + lf) + '] = ' + ltf + ' → scanPos--'
+              });
+              lf--;
+            } else {
+              push({
+                kind: 'mismatch', title: '左扫比较：失配', window: win, memory: -1, scanPos: lf, dir: 'left',
+                matched: matchedF, mismatchAt: lf,
+                desc: '左串失配。无论对错，左扫结束后都跳一个重算后的 period。',
+                formula: 'x[' + lf + '] = ' + lpf + ' != y[' + (win + lf) + '] = ' + ltf + ' → window += period(' + period + ')'
+              });
+              break;
+            }
+          }
+
+          if (lf < 0) {
+            push({
+              kind: 'found', title: '匹配成功！', window: win, memory: -1, scanPos: lf, dir: 'left',
+              matched: matchedF.concat(range(0, m - 1)),
+              desc: '左右串都确认匹配，模式串完整出现在主串位置 ' + win + '。',
+              formula: '返回 window = ' + win + '（y[' + win + '..' + (win + m - 1) + '] == x[0..' + (m - 1) + ']）'
+            });
+            return steps;
+          }
+
+          var oldWinF = win;
+          win += period;
+          push({
+            kind: 'shift', title: '左扫失配：跳一个 period', window: win, memory: -1,
+            scanPos: null, dir: null,
+            desc: '左扫结束后跳一个重算后的安全大步长 period，窗口右移。',
+            formula: 'window：' + oldWinF + ' → ' + win + '（+' + period + '）'
+          });
+        } else {
+          var oldWinF2 = win;
+          var shiftF = rf - cutPos;
+          win += shiftF;
+          push({
+            kind: 'shift', title: '右扫失配：小步右移', window: win, memory: -1,
+            scanPos: null, dir: null,
+            desc: '窗口右移 scanPos - cutPos 位，重新从 cutPos + 1 开始右扫。',
+            formula: 'window：' + oldWinF2 + ' → ' + win + '（+' + shiftF + ' = scanPos ' + rf + ' - cutPos ' + cutPos + '）'
+          });
+        }
+      }
+    }
+
+    push({
+      kind: 'neutral', title: '搜索结束：未找到匹配', window: win, memory: mem, scanPos: null, dir: null,
+      desc: 'window 已经超过 n - m，主串里没有完整匹配模式串的位置。',
+      formula: 'window = ' + win + ' > n - m = ' + (n - m) + ' → 返回 -1'
+    });
+    return steps;
+  }
+
+  function range(a, b) {
+    var out = [];
+    for (var i = a; i <= b; i++) out.push(i);
+    return out;
+  }
+
+  // ===== 状态与渲染 =====
+  var state = { text: '', pattern: '', steps: [], cur: 0, speed: 1, timer: null };
+  var els = {
+    textInput: document.getElementById('textInput'),
+    patInput: document.getElementById('patInput'),
+    applyBtn: document.getElementById('applyBtn'),
+    presets: document.getElementById('presets'),
+    inputError: document.getElementById('inputError'),
+    stats: document.getElementById('stats'),
+    ptrText: document.getElementById('ptrText'),
+    rowText: document.getElementById('rowText'),
+    ptrPat: document.getElementById('ptrPat'),
+    rowPat: document.getElementById('rowPat'),
+    stepNo: document.getElementById('stepNo'),
+    explainCard: document.querySelector('.explain-card'),
+    stepKind: document.getElementById('stepKind'),
+    stepPhase: document.getElementById('stepPhase'),
+    stepTitle: document.getElementById('stepTitle'),
+    stepDesc: document.getElementById('stepDesc'),
+    formula: document.getElementById('formula'),
+    resetBtn: document.getElementById('resetBtn'),
+    prevBtn: document.getElementById('prevBtn'),
+    playBtn: document.getElementById('playBtn'),
+    nextBtn: document.getElementById('nextBtn'),
+    endBtn: document.getElementById('endBtn'),
+    speedSeg: document.getElementById('speedSeg'),
+    scrubber: document.getElementById('scrubber'),
+    stepCur: document.getElementById('stepCur'),
+    stepTotal: document.getElementById('stepTotal')
+  };
+
+  var KIND_LABEL = { neutral: '准备', match: '相等', mismatch: '失配', shift: '移动窗口', found: '命中' };
+  var KIND_CLASS = { neutral: '', match: 'kind-match', mismatch: 'kind-mismatch', shift: 'kind-shift', found: 'kind-found' };
+
+  function clearEl(el) { while (el.firstChild) el.removeChild(el.firstChild); }
+
+  function makeCell(ch, idx, isPattern) {
+    var cell = document.createElement('div');
+    cell.className = 'cell' + (isPattern ? ' pat-cell' : ' text-cell');
+    var chEl = document.createElement('span');
+    chEl.className = 'ch';
+    chEl.textContent = ch === ' ' ? '␣' : ch;
+    var idxEl = document.createElement('span');
+    idxEl.className = 'idx';
+    idxEl.textContent = String(idx);
+    cell.appendChild(chEl);
+    cell.appendChild(idxEl);
+    return cell;
+  }
+
+  function makePtrRow(count, markers) {
+    var frag = document.createDocumentFragment();
+    for (var i = 0; i < count; i++) {
+      var pc = document.createElement('div');
+      pc.className = 'pcell';
+      markers.filter(function (m) { return m && m.at === i; }).forEach(function (m) {
+        var tag = document.createElement('span');
+        tag.className = 'tag ' + m.cls;
+        tag.textContent = m.label;
+        pc.appendChild(tag);
+      });
+      frag.appendChild(pc);
+    }
+    return frag;
+  }
+
+  function render() {
+    var text = state.text, pattern = state.pattern;
+    var n = text.length, m = pattern.length;
+    var s = state.steps[state.cur];
+    if (!s) return;
+
+    var matchedSet = {};
+    (s.matched || []).forEach(function (i) { matchedSet[i] = true; });
+    var win = s.window;
+    var hasWindow = win != null && win >= 0;
+
+    // —— 主串指针行 & 字符行 ——
+    clearEl(els.ptrText); clearEl(els.rowText);
+    var textMarkers = [];
+    if (hasWindow) textMarkers.push({ at: win, label: 'window=' + win, cls: 'window' });
+    if (s.phase === '搜索' && hasWindow && s.scanPos != null && s.scanPos >= 0 && s.scanPos < m) {
+      textMarkers.push({ at: win + s.scanPos, label: s.dir === 'left' ? '左扫' : '右扫', cls: 'scan' });
+    }
+    els.ptrText.appendChild(makePtrRow(n, textMarkers));
+    for (var i = 0; i < n; i++) {
+      var tc = makeCell(text[i], i, false);
+      if (hasWindow && i >= win && i < win + m) tc.classList.add('in-window');
+      if (s.phase === '搜索' && hasWindow) {
+        var off = i - win;
+        if (off >= 0 && off < m) {
+          if (matchedSet[off]) tc.classList.add('matched');
+          if (s.mismatchAt === off) tc.classList.add('mismatch');
+          if (s.scanPos === off) tc.classList.add('scan');
+        }
+      }
+      els.rowText.appendChild(tc);
+    }
+
+    // —— 模式串指针行 & 字符行 ——
+    clearEl(els.ptrPat); clearEl(els.rowPat);
+    var patMarkers = [];
+    if (s.cutPos >= 0 && s.cutPos < m) patMarkers.push({ at: s.cutPos, label: 'cutPos=' + s.cutPos, cls: 'cut' });
+    if (s.memory != null && s.memory >= 0 && s.memory < m) patMarkers.push({ at: s.memory, label: 'memory=' + s.memory, cls: 'memory' });
+    if (s.phase === '搜索' && s.scanPos != null && s.scanPos >= 0 && s.scanPos < m) {
+      patMarkers.push({ at: s.scanPos, label: 'scanPos=' + s.scanPos, cls: 'scan' });
+    }
+    els.ptrPat.appendChild(makePtrRow(m, patMarkers));
+    for (var j = 0; j < m; j++) {
+      var pcEl = makeCell(pattern[j], j, true);
+      if (s.phase === '预处理') {
+        if (s.cutPos >= 0 && j <= s.cutPos) pcEl.classList.add('left-part');
+        else if (j > s.cutPos) pcEl.classList.add('right-part');
+      } else {
+        if (matchedSet[j]) pcEl.classList.add('matched');
+        if (s.mismatchAt === j) pcEl.classList.add('mismatch');
+        if (s.scanPos === j) pcEl.classList.add('scan');
+        if (j <= s.cutPos) pcEl.classList.add('cut-cell');
+      }
+      els.rowPat.appendChild(pcEl);
+    }
+
+    // —— 状态条 ——
+    clearEl(els.stats);
+    function addStat(label, value, cls) {
+      var el = document.createElement('span');
+      el.className = 'stat' + (cls ? ' ' + cls : '');
+      el.appendChild(document.createTextNode(label + ' '));
+      var b = document.createElement('b');
+      b.textContent = value;
+      el.appendChild(b);
+      els.stats.appendChild(el);
+    }
+    if (s.branch) addStat('分支', s.branch, s.isPeriodic ? 'is-true' : 'is-false');
+    else addStat('分支', '—');
+    addStat('cutPos', String(s.cutPos));
+    addStat('period', String(s.period));
+    var searching = s.phase === '搜索';
+    addStat('window', searching && s.window >= 0 ? String(s.window) : '—');
+    addStat('memory', searching ? String(s.memory) : '—', searching && s.isPeriodic && s.memory >= 0 ? 'is-memory' : '');
+    addStat('scanPos', searching && s.scanPos != null ? String(s.scanPos) : '—');
+
+    // —— 讲解卡 ——
+    els.stepNo.textContent = '第 ' + (state.cur + 1) + ' / ' + state.steps.length + ' 步';
+    els.stepKind.textContent = KIND_LABEL[s.kind] || s.kind;
+    els.stepKind.className = 'step-kind ' + (KIND_CLASS[s.kind] || '');
+    els.stepPhase.textContent = '阶段：' + s.phase + (s.branch ? ' · ' + s.branch : '');
+    els.stepTitle.textContent = s.title;
+    els.stepDesc.textContent = s.desc;
+    els.formula.textContent = s.formula || '—';
+
+    // —— 控件状态 ——
+    els.scrubber.max = String(state.steps.length - 1);
+    els.scrubber.value = String(state.cur);
+    els.stepCur.textContent = String(state.cur + 1);
+    els.stepTotal.textContent = String(state.steps.length);
+    els.prevBtn.disabled = state.cur <= 0;
+    els.nextBtn.disabled = state.cur >= state.steps.length - 1;
+    els.playBtn.textContent = state.timer ? '⏸ 暂停' : '▶ 播放';
+  }
+
+  function go(i) {
+    if (state.steps.length === 0) return;
+    state.cur = Math.max(0, Math.min(state.steps.length - 1, i));
+    render();
+  }
+
+  function stopPlay() {
+    if (state.timer) { clearInterval(state.timer); state.timer = null; }
+    if (state.steps.length) els.playBtn.textContent = '▶ 播放';
+  }
+
+  function startPlay() {
+    if (state.steps.length === 0) return;
+    if (state.cur >= state.steps.length - 1) state.cur = 0;
+    stopPlay();
+    els.playBtn.textContent = '⏸ 暂停';
+    var baseDelay = 820;
+    state.timer = setInterval(function () {
+      if (state.cur >= state.steps.length - 1) { stopPlay(); return; }
+      state.cur += 1;
+      render();
+    }, Math.max(90, baseDelay / state.speed));
+  }
+
+  function togglePlay() {
+    if (state.timer) stopPlay();
+    else startPlay();
+  }
+
+  // 把说明卡高度锁定为「所有步骤里最高的一帧」：逐帧试排离屏副本，取最大高度；
+  // 这样播放 / 单步时说明文字换行数变化也不会撑动整页高度，外层 iframe 就不会跳。
+  function lockExplainHeight() {
+    var card = els.explainCard;
+    if (!card || state.steps.length === 0) return;
+    var width = card.getBoundingClientRect().width;
+    if (width <= 0) return;
+
+    var ghost = card.cloneNode(true);
+    ghost.removeAttribute('id');
+    Array.prototype.forEach.call(ghost.querySelectorAll('[id]'), function (n) { n.removeAttribute('id'); });
+    ghost.classList.add('explain-ghost');
+    ghost.setAttribute('aria-hidden', 'true');
+    ghost.style.width = width + 'px';
+    ghost.style.height = 'auto';
+    ghost.style.minHeight = '0';
+    document.body.appendChild(ghost);
+
+    var gNo = ghost.querySelector('.step-no');
+    var gKind = ghost.querySelector('.step-kind');
+    var gPhase = ghost.querySelector('#stepPhase') || ghost.querySelector('.explain-top span:last-child');
+    var gTitle = ghost.querySelector('.step-title');
+    var gDesc = ghost.querySelector('.step-desc');
+    var gFormula = ghost.querySelector('.formula');
+    var maxH = 0;
+
+    for (var i = 0; i < state.steps.length; i++) {
+      var s = state.steps[i];
+      gNo.textContent = '第 ' + (i + 1) + ' / ' + state.steps.length + ' 步';
+      gKind.textContent = KIND_LABEL[s.kind] || s.kind;
+      gKind.className = 'step-kind ' + (KIND_CLASS[s.kind] || '');
+      if (gPhase) gPhase.textContent = '阶段：' + s.phase + (s.branch ? ' · ' + s.branch : '');
+      gTitle.textContent = s.title;
+      gDesc.textContent = s.desc;
+      gFormula.textContent = s.formula || '—';
+      var h = Math.ceil(ghost.getBoundingClientRect().height);
+      if (h > maxH) maxH = h;
+    }
+
+    document.body.removeChild(ghost);
+    card.style.minHeight = maxH + 'px';
+  }
+
+  function showError(msg) {
+    els.inputError.hidden = !msg;
+    els.inputError.textContent = msg || '';
+  }
+
+  function applyInput(text, pattern) {
+    text = text || '';
+    pattern = pattern || '';
+    if (!text || !pattern) { showError('主串和模式串都不能为空。'); return; }
+    if (pattern.length > 32 || text.length > 60) { showError('演示长度限制：主串最多 60 个字符，模式串最多 32 个字符。'); return; }
+    if (pattern.length > text.length) { showError('模式串比主串还长，不可能匹配；请调整输入。'); return; }
+    showError('');
+    stopPlay();
+    state.text = text;
+    state.pattern = pattern;
+    state.steps = buildSteps(text, pattern);
+    state.cur = 0;
+    lockExplainHeight();
+    render();
+  }
+
+  // ===== 事件绑定 =====
+  els.applyBtn.addEventListener('click', function () {
+    applyInput(els.textInput.value.trim(), els.patInput.value.trim());
+  });
+  els.textInput.addEventListener('keydown', function (e) { if (e.key === 'Enter') els.applyBtn.click(); });
+  els.patInput.addEventListener('keydown', function (e) { if (e.key === 'Enter') els.applyBtn.click(); });
+
+  els.presets.addEventListener('click', function (e) {
+    var btn = e.target.closest('button[data-text]');
+    if (!btn) return;
+    els.textInput.value = btn.getAttribute('data-text');
+    els.patInput.value = btn.getAttribute('data-pat');
+    applyInput(els.textInput.value, els.patInput.value);
+  });
+
+  els.resetBtn.addEventListener('click', function () { stopPlay(); go(0); });
+  els.prevBtn.addEventListener('click', function () { stopPlay(); go(state.cur - 1); });
+  els.nextBtn.addEventListener('click', function () { stopPlay(); go(state.cur + 1); });
+  els.endBtn.addEventListener('click', function () { stopPlay(); go(state.steps.length - 1); });
+  els.playBtn.addEventListener('click', togglePlay);
+
+  els.scrubber.addEventListener('input', function () {
+    stopPlay();
+    go(parseInt(els.scrubber.value, 10) || 0);
+  });
+
+  els.speedSeg.addEventListener('click', function (e) {
+    var btn = e.target.closest('button[data-speed]');
+    if (!btn) return;
+    state.speed = parseFloat(btn.getAttribute('data-speed'));
+    Array.prototype.forEach.call(els.speedSeg.querySelectorAll('button'), function (b) {
+      b.classList.toggle('is-active', b === btn);
+    });
+    if (state.timer) startPlay();
+  });
+
+  // 窗口缩放会改变说明文字换行数：重新测算并锁定高度，避免外层 iframe 高度飘
+  var resizeTimer = null;
+  window.addEventListener('resize', function () {
+    if (resizeTimer) clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(function () {
+      if (els.explainCard) els.explainCard.style.minHeight = '0';
+      lockExplainHeight();
+    }, 160);
+  });
+
+  document.addEventListener('keydown', function (e) {
+    var tag = (e.target && e.target.tagName) || '';
+    if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+    if (e.key === 'ArrowLeft') { e.preventDefault(); stopPlay(); go(state.cur - 1); }
+    else if (e.key === 'ArrowRight') { e.preventDefault(); stopPlay(); go(state.cur + 1); }
+    else if (e.key === ' ') { e.preventDefault(); togglePlay(); }
+    else if (e.key === 'Home') { e.preventDefault(); stopPlay(); go(0); }
+    else if (e.key === 'End') { e.preventDefault(); stopPlay(); go(state.steps.length - 1); }
+  });
+
+  // ===== 初始示例：假分支（无周期） =====
+  els.textInput.value = 'GCATCGCAGAGAGTATACAGTACG';
+  els.patInput.value = 'GCAGAGAG';
+  applyInput(els.textInput.value, els.patInput.value);
+})();
+</script>
+</body>
+</html>

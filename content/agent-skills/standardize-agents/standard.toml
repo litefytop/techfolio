@@ -1,0 +1,139 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# standardize-agents 标准清单
+#
+# 这个文件就是「标准」本身：检查器按它审计，脚手架按它搭建，两边共用同一份数据，
+# 所以不会出现「脚手架生成的东西自己检查不过」。
+#
+# 修改需求：改这个文件 + assets/templates/ 下的模板，不需要改代码。
+# 改完运行：  node scripts/selftest.mjs   确认标准仍然自洽。
+# 规则编号、含义、默认级别：references/rules.md（由 `agent_stds.mjs rules` 生成，勿手改）。
+# ─────────────────────────────────────────────────────────────────────────────
+
+version = "0.3.1"
+
+# 扫描项目时跳过的目录名（任意层级）。
+[paths]
+ignore_dirs = [
+  ".git", ".hg", ".svn", ".ruler", "node_modules", ".venv", "venv", "__pycache__",
+  ".mypy_cache", ".pytest_cache", ".ruff_cache", ".tox", ".cache", ".turbo",
+  "dist", "build", "target", "out", ".next", ".nuxt", "coverage", "vendor",
+  ".idea",
+  "blueprints",   # 蓝图库（docs/blueprints/）：由 write-blueprint 技能的门禁审计，不进 DOCS/SEC 扫描
+]
+
+# ─────────────────────────────────────────────────────────────────────────────
+# AGENTS.md —— 根指令文件（AGENTS.md 开放格式：https://agents.md）
+# ─────────────────────────────────────────────────────────────────────────────
+[agents_md]
+max_lines = 200          # 超过 → AGENTS-05：它每次会话都进上下文，细节应放进 .agents/docs/ 再链接过来
+min_lines = 10           # 有效行不足 → AGENTS-05
+placeholder = "<<待填写"   # 脚手架占位符前缀；填写完应全部消失（GEN-01）
+
+# 章节要求：标题里含有任一别名（不区分大小写）即视为存在，所以中英文标题都可以。
+# level：error = 必须有；warning = 建议有；off = 不检查。
+[[agents_md.sections]]
+key = "overview"
+label = "项目简介"   # 报告里显示的名字
+aliases = ["简介", "概述", "项目介绍", "项目说明", "overview", "about", "introduction"]
+level = "error"
+why = "agent 要先知道项目是什么、给谁用"
+
+[[agents_md.sections]]
+key = "commands"
+label = "常用命令"
+aliases = ["命令", "环境", "安装", "构建", "启动", "开发", "setup", "command", "getting started", "install", "build", "environment", "quick start"]
+level = "error"
+why = "安装、构建、测试命令是 agent 最常需要、也最容易写错的信息"
+
+[[agents_md.sections]]
+key = "style"
+label = "代码规范"
+aliases = ["代码规范", "编码规范", "代码风格", "代码约定", "风格", "style", "coding", "convention"]
+level = "error"
+why = "只写从代码里看不出来的约定"
+
+[[agents_md.sections]]
+key = "testing"
+label = "测试"
+aliases = ["测试", "test"]
+level = "error"
+why = "写清改完代码后要跑什么、什么算通过"
+
+[[agents_md.sections]]
+key = "structure"
+label = "目录结构"
+aliases = ["目录结构", "项目结构", "structure", "layout", "directories", "folder"]
+level = "warning"
+why = "帮 agent 快速定位代码"
+
+[[agents_md.sections]]
+key = "security"
+label = "安全与边界"
+aliases = ["安全", "边界", "security", "secret"]
+level = "warning"
+why = "不该碰的文件、不该做的事"
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Skills —— Agent Skills 开放标准（https://agentskills.io/specification）
+# ─────────────────────────────────────────────────────────────────────────────
+[skills]
+# 项目内放置 skill 的目录（相对项目根）。.agents/skills 是各 agent 之间共享技能的约定位置。
+roots = [".agents/skills"]
+default_root = ".agents/skills"
+name_pattern = '^[a-z0-9]+(-[a-z0-9]+)*$'   # 小写字母、数字、连字符
+name_max_chars = 64
+description_max_chars = 1024      # 超过 → SKILL-05：不符合标准
+description_min_chars = 20        # 太短 → SKILL-05：模型没有足够的线索判断何时调用
+compatibility_max_chars = 500
+body_max_lines = 500              # 超过 → SKILL-07：细节应拆到 references/
+standard_fields = ["name", "description", "license", "compatibility", "metadata", "allowed-tools"]
+bundled_dirs = ["references", "scripts", "assets"]
+
+# ─────────────────────────────────────────────────────────────────────────────
+# .agents/docs/ —— 项目文档与 agent 规则知识（AGENTS.md 里链接过来的细节放这里）
+# ─────────────────────────────────────────────────────────────────────────────
+[docs]
+dir = ".agents/docs"
+index = "README.md"               # 文档索引；其它文档应能从索引沿着链接到达（DOCS-03）
+required = ["README.md"]          # 缺失 → DOCS-02 错误
+recommended = [                   # 缺失 → DOCS-02 警告
+  "architecture.md",
+  "development.md",
+  "conventions.md",
+]
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# 蓝图 —— 模块开工前的流程设计（本技能自己的约定）
+# 动手前先在 .agents/docs/blueprints/ 写蓝图：做什么、分几步、每步的完成标志，用来控制进程。
+# 蓝图是事前的计划，写完不随实现漂移；做完的现状与复盘写进 .agents/docs/ 的常规文档。
+# 位置在 [docs].dir 之下的 blueprints/ 子目录，从 .agents/docs/README.md 的索引可达。
+# 检查器不审计蓝图（由 [paths].ignore_dirs 里的 "blueprints" 挡住 DOCS 审计；存在性门禁归 write-blueprint 技能）。
+# ─────────────────────────────────────────────────────────────────────────────
+[blueprints]
+dir = ".agents/docs/blueprints"   # 所有项目统一：.agents/docs/blueprints/<源文件相对目录>/<文件名>.md，蓝图路径镜像源文件，不因既有项目另设路径
+# 蓝图文件名与目标代码文件同名（只换根目录和后缀）；无单一源文件的包级蓝图放 .agents/docs/blueprints/ 根（登记豁免）。
+# 骨架生成、存在性门禁与书写方法见 write-blueprint 技能（new-blueprint / check-blueprint）。
+# 存量项目迁移时同步改引用旧位置的脚本与链接。检查器不审计这条。
+
+# ─────────────────────────────────────────────────────────────────────────────
+# temp/ —— 技能脚本的临时产物（本技能自己的约定）
+# 技能和脚本生成的临时文件一律写进 temp/<技能名>/，目录不存在就创建：
+# 集中一处删除即清空，.gitignore 只需一条，按技能分子目录可追溯。
+# 要保留的产物先经用户确认，再移出 temp/ 进正式位置。检查器不审计这条。
+# ─────────────────────────────────────────────────────────────────────────────
+[temp]
+dir = "temp"              # 相对项目根
+per_skill_subdir = true   # 子目录用技能名命名
+gitignored = true
+
+# ─────────────────────────────────────────────────────────────────────────────
+# 级别覆盖：不想检查某条规则，或想调整轻重，在这里写。对所有项目生效。
+# 取值："error"（不通过）| "warning" | "info" | "off"
+# 只想对某一个项目生效：在那个项目的根目录放一个 standardize-agents.toml，只写 [levels] 一节。
+# ─────────────────────────────────────────────────────────────────────────────
+[levels]
+# 例：不检查文档之间的链接
+# "DOCS-04" = "off"
+# 例：行内代码里的失效文件引用升级为错误
+# "AGENTS-08" = "error"

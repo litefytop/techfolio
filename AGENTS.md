@@ -18,7 +18,7 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 
 ## 项目简介
 
-CodeCorridor：个人技术作品集——技术集主页 `/`（作品集 + 手记入口 + 关于我）、手记 `/notes`、2D 展厅 `/studio`、3D 展厅 `/studio3d`。项目定位与各路由玩法见 [README.md](README.md) 的介绍一节。
+CodeCorridor：个人技术作品集——技术集主页 `/`（作品集 + 知识库栏目：算法可视化 / 笔记与手册 / AI 协作技能 + 关于我）、手记 `/notes`、算法可视化 `/lab`（索引）+ `/lab/[id]/`（一个算法一个展示页）、技能介绍 `/skills` + `/skills/[id]/`（单个技能简介 + 外链 Gitee 仓库）、2D 展厅 `/studio`、3D 展厅 `/studio3d`。项目定位与各路由玩法见 [README.md](README.md) 的介绍一节。
 
 - 技术栈：Next.js 16（App Router · 静态导出 · Turbopack）· React 19 · TypeScript（strict）· Tailwind CSS 4 + Litefy UI · three/@react-three/fiber（仅 /studio）
 - 架构说明：[.agents/docs/architecture.md](.agents/docs/architecture.md)
@@ -31,6 +31,7 @@ CodeCorridor：个人技术作品集——技术集主页 `/`（作品集 + 手�
 - 本地开发：`npm run dev`（http://localhost:3000）
 - 构建（静态导出到 out/）：`npm run build`
 - 类型检查（改动后必跑的第一道检查）：`npx tsc --noEmit`
+- 技能本体在独立仓库 `D:\Project\agent-skills`（Gitee `a1337650/agent-skills`，`.agents/skills/<技能名>/`）；本站维护 `content/skills.ts` 的介绍数据，并用 `npm run sync:skills` 把技能快照到 `content/agent-skills/` 供 `/skills/[id]/` 在线预览（不要手改快照目录）
 - Studio 改动的完整验证流水线：见 `docs/studio-blueprint.md` §5
 - 更多操作见 [.agents/docs/development.md](.agents/docs/development.md)
 
@@ -51,10 +52,10 @@ CodeCorridor：个人技术作品集——技术集主页 `/`（作品集 + 手�
 
 ## 目录结构
 
-- `app/` — 路由（主页与手记 SSG、/studio、/studio3d）与样式入口
-- `components/` — site（主页区块）、studio、studio3d、works 组件
-- `content/` — 展示数据单一源（作品、站点信息、关于我、沙盘站点与热点坐标）
-- `lib/notes.ts` — 手记数据层（构建期读取 public/blog，marked + Shiki + KaTeX；不要从 client 导入）
+- `app/` — 路由（主页与手记 / 演示 / 技能 SSG、/studio、/studio3d）与样式入口
+- `components/` — site（主页区块）、lab、studio、studio3d、works 组件
+- `content/` — 展示数据单一源（作品、站点信息、关于我、技能介绍、沙盘站点与热点坐标）；技能正文与脚本在独立仓库 agent-skills，不在本站
+- `lib/notes.ts` — 手记数据层（构建期读取 public/blog，渲染管线在 `lib/markdown.ts`：marked + Shiki + KaTeX，不要从 client 导入）
 - `ui/litefy/` — Litefy UI 源码分发（litefy CLI 维护，清单在 litefy.json）
 - `lib/` — 工具函数
 - `docs/` — 渲染蓝图与交接文档

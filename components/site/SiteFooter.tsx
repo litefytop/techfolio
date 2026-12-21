@@ -16,8 +16,14 @@ export default function SiteFooter() {
           <a href="#top" className={cn(buttonVariants.text, 'px-2')}>
             回到顶部
           </a>
+          <a href="/lab/" className={cn(buttonVariants.text, 'px-2')}>
+            算法可视化
+          </a>
           <a href="/notes/" className={cn(buttonVariants.text, 'px-2')}>
             笔记
+          </a>
+          <a href="/skills/" className={cn(buttonVariants.text, 'px-2')}>
+            技能
           </a>
           <a href="/studio/" className={cn(buttonVariants.text, 'px-2')}>
             3D 沙盘

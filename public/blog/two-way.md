@@ -1,8 +1,8 @@
 ---
-title: "一句话总结"
-slug: "yi-ju-hua-zong-jie"
+title: "Two-Way 字符串匹配"
+slug: "two-way"
 date: 2026-09-11
-updated: 2026-11-12
+updated: 2026-12-21
 category: "数据结构与算法"
 section: "字符串算法"
 source: "https://zcnbjk09hu9v.feishu.cn/wiki/OtOcwng66iQIV0kCYKKcqRX4noc"
@@ -10,6 +10,8 @@ source_token: "SEC9d0iqwo0gk3xFqPOczqY1nDd"
 order: 0
 description: "Two-Way 算法先用 maxSuffixLess 和 maxSuffixGreater 分别求出 <= 与 >= 意义下最大后缀的起点，取更靠右者为切点 cutPos，把模式串切成左串 x[0..cutPos] 和右"
 ---
+> 交互演示：[Two-Way 字符串匹配可视化](/lab/two-way/) —— 预处理切点、周期与真 / 假分支，以及右扫 / 左扫与窗口跳跃都能一步一步看。
+
 Two-Way 算法先用 `maxSuffixLess` 和 `maxSuffixGreater` 分别求出 `<=` 与 `>=` 意义下最大后缀的起点，取更靠右者为切点 `cutPos`，把模式串切成左串 `x[0..cutPos]` 和右串 `x[cutPos+1..m-1]`；再用 `memcmp(x, x+period, cutPos+1)` 判断模式串是否以 `period` 为周期重复，据此分成真分支（有周期，带 memory 记忆优化）和假分支（无周期，重算安全大步长）两条搜索路径。搜索时总是先从切点右侧向右扫右串，右串失配小步跳 `scanPos - cutPos`；右串全对后再从切点向左扫左串，左扫结束后（无论命中与否）跳一个 `period`（真分支还更新 `memory`），从而保证不漏匹配且整体线性。
 
 ---

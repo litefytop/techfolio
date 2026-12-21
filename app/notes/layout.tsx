@@ -30,14 +30,14 @@ function NotesHeader() {
           </span>
         </a>
         <div className="ml-auto flex items-center gap-2">
-          <a href="/" className={cn(buttonVariants.text, 'hidden sm:inline-flex')}>
-            回主页
+          <a href="/#knowledge" className={cn(buttonVariants.text, 'hidden sm:inline-flex')}>
+            回知识库
           </a>
           <a href="/studio/" className={cn(buttonVariants.outline, 'hidden sm:inline-flex')}>
             3D 沙盘
           </a>
-          <a href="/" className={cn(buttonVariants.text, 'sm:hidden')}>
-            主页
+          <a href="/#knowledge" className={cn(buttonVariants.text, 'sm:hidden')}>
+            知识库
           </a>
         </div>
       </div>
@@ -53,8 +53,8 @@ export default function NotesLayout({ children }: { children: React.ReactNode })
       <footer className="border-t border-border">
         <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-8 text-xs leading-5 typo-secondary md:flex-row md:items-center md:justify-between md:px-6 lg:px-8">
           <span>© 2026 CODE CORRIDOR · 笔记构建期渲染 · 运行时零请求</span>
-          <a href="/" className={cn(buttonVariants.text, 'px-2')}>
-            回主页
+          <a href="/#knowledge" className={cn(buttonVariants.text, 'px-2')}>
+            回知识库
             <IconArrowUpRight className="size-3.5" />
           </a>
         </div>

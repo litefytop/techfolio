@@ -26,7 +26,15 @@ export default function Section({
             <span className="font-label text-xs text-primary-independent">{no}</span>
             <span className="typo-overline typo-secondary">{label}</span>
           </div>
-          <h2 className="text-h2 m-0">{title}</h2>
+          <h2 className="text-h2 m-0">
+            <a href={`#${id}`} className="anchor-heading group inline-flex items-baseline gap-2 no-underline">
+              {title}
+              <span className="font-label text-sm typo-secondary opacity-40 transition-opacity group-hover:opacity-100" aria-hidden="true">
+                #
+              </span>
+              <span className="sr-only">（本节锚点 #{id}）</span>
+            </a>
+          </h2>
           {lead ? <p className="m-0 text-sm leading-body typo-secondary">{lead}</p> : null}
         </div>
         <div className="min-w-0">{children}</div>

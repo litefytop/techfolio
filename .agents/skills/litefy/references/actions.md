@@ -4,7 +4,7 @@
 
 - The single entry for triggered actions. `variant` defaults to `primary`.
 - `primary` carries priority (submit, confirm); `destructive` marks high-risk actions only; `outline` is for standalone spots (topbar, sidebar, toolbar); `text` sits inline with copy (table row actions, pagination).
-- Buttons are one height (the 44px control token); there is no compact or dense button tier, and panel-internal buttons keep the same 44px height as everything else. Do not shrink buttons with arbitrary heights.
+- Buttons are one height per density scope: the control token (36px desktop, 44px on coarse pointers), or 32px desktop inside a `density-compact` scope — floating panels, pagination bars and the data-table toolbar already carry that scope. There is no per-button compact or dense tier; put `density-compact` on the container instead. Do not shrink buttons with arbitrary heights.
 - `icon` and `status` render a two-cell grid (icon slot + label). Icon-only means no `children` and requires `aria-label`.
 - Disabled uses native `disabled` or `aria-disabled`; the component swaps to its own disabled strings — never add `opacity-50` yourself.
 - A link that looks like a button uses `buttonVariants`; never nest `Button` inside `Link`.
@@ -18,7 +18,9 @@
 
 ## Segment
 
-- Data-driven segmented control for one exclusive choice; `options` carry `value` / `label`.
+- Data-driven segmented control for one exclusive choice; `options` carry `value` and either text, an `icon`, both, or only `icon`.
+- Three item tiers: text-only (`label`), icon plus text (`icon` + `label`), pure icon (`icon`, leave `label` out — it renders as a zero-padding square and needs `attrs` with `aria-label`). Do not shrink padding yourself to fake a smaller tier.
+- Text-only options always share one equal column width, set by the widest label; there is no content-width mode and `auto-cols-max` is not part of the API.
 - `variant` defaults to `bordered`; `borderless` removes the shell.
 - Use it for tab-like switching of views at any option count — do not fall back to Select when the options exceed three.
 - Group-level and option-level `disabled` both disable natively.
@@ -38,9 +40,9 @@
   2. Lead rows with `icon` (a library icon, the size-4 box) and put key hints in `shortcut` — image content (an avatar, a workspace glyph) rides the `icon` slot or the `header`, never inside the label text.
   3. Give the menu a `header` when it has an identity: the avatar image and the name/email lines live there as a non-interactive card that keyboard navigation skips. Do not create a separate "user card" component, and do not fake it with a disabled first item.
   4. Mark exit / delete rows `destructive: true` as the last, untitled group.
-- DO NOT give destructive rows a red background, and do not write `text-destructive` either: `destructive` is the background color of the pair (a light red that fails contrast as text), and `destructive-fg` is the foreground reserved for text sitting on that background (confirm dialogs, callouts). Text on a row has no destructive background under it, so it uses the standalone foreground tier — `destructive: true` already renders `text-destructive-independent` (hover/active keep the shared accent background).
+- DO NOT give destructive rows a red background, and do not write `text-destructive` either: `destructive` is the surface colour of the pair (the shared soft red across all schemes — day 50 tint, night 600 tint at 20% — paired with a dark `destructive-fg` by day / light by night, plus `destructive-border` at 200 / 900 and `destructive-fill` at 400 day / 500 night for graphic fills such as meter / progress bars), and `destructive-fg` is the foreground reserved for text sitting on that background (confirm dialogs, callouts). Text on a row has no destructive background under it, so it uses the standalone foreground tier — `destructive: true` already renders `text-destructive-independent` (hover/active keep the shared accent background).
 - Header content owns horizontal alignment only — `px-2` to line the avatar up with the trigger cell. The skin owns the header slot's vertical padding (`p-1`); do not stack vertical paddings on top of it.
-- Watch the panel height budget: rows are 44px hit rows and the panel caps at `max-h-96` (384px). A header card + two labeled groups + about five rows is the practical ceiling — past it the panel really scrolls, and every padding layer stacked on top (skin header slot, content, shell) counts against the cap. A "scrollbar with nothing to scroll" means a few pixels leaked past the cap, almost always a doubled padding layer.
+- Watch the panel height budget: rows are one control tall (32px desktop inside the panel's own compact scope, 44px coarse) and the panel caps at `max-h-96` (384px). A header card + two labeled groups + about five rows is the practical ceiling — past it the panel really scrolls, and every padding layer stacked on top (skin header slot, content, shell) counts against the cap. A "scrollbar with nothing to scroll" means a few pixels leaked past the cap, almost always a doubled padding layer.
 
 ## NavBar
 

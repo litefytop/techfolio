@@ -13,11 +13,10 @@ export const popoverWidthClasses =
   "w-fit min-w-0 max-w-[min(20rem,calc(100vw_-_1rem))]";
 
 export const popoverPanelLayoutClasses =
-  "rounded-md border-frame border-border bg-popover text-popover-fg shadow-elevated p-[calc(var(--radius-md)/2)] " +
-  "[&>div:has(ol)]:max-h-64 [&>div:has(ul)]:max-h-64";
+  "density-compact rounded-md border-frame border-border bg-popover text-popover-fg shadow-elevated p-[calc(var(--radius-md)/2)]";
 
 const panelClasses =
-  "max-h-96 rounded-md border-frame border-border " +
+  "density-compact max-h-96 rounded-md border-frame border-border " +
   "bg-popover text-popover-fg text-base leading-relaxed shadow-elevated";
 
 const contentClasses = /* @__PURE__ */ cn(popoverWidthClasses, panelClasses, "overflow-auto");

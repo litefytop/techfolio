@@ -12,6 +12,7 @@ const SECTIONS = [
   { href: '#index', label: '索引' },
   { href: '#build', label: '轨迹' },
   { href: '#stack', label: '工具' },
+  { href: '#skills', label: '技能' },
   { href: '#notes', label: '笔记' },
   { href: '#about', label: '关于我' },
 ]

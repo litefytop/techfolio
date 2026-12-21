@@ -3,7 +3,7 @@
 公开的技术切片：一座可以走进去的 3D 展览——一条走廊串起四间展房与一个报刊架，五件作品沿线布展。
 个人隐私（姓名、联系方式、雇主、客户）一律不上网；展厅里的设备型号、报文与影像均已脱敏。
 
-- **`/` 技术集主页**：作品索引、走廊导览、构建轨迹、技术栈、手记入口、关于我（联系方式）+ 关于本站；UI 全部来自自研组件库 **Litefy UI**（minimal 皮肤 + indigo 品牌色）。
+- **`/` 技术集主页**：作品索引、走廊导览、构建轨迹、技术栈、AI 协作技能（Agent Skills）、手记入口、关于我（联系方式）+ 关于本站；UI 全部来自自研组件库 **Litefy UI**（minimal 皮肤 + indigo 品牌色）。
 - **`/notes` 手记**：`public/blog/*.md` 的公开镜像（飞书文档导出），构建期渲染：gray-matter 解析 frontmatter，marked 转 HTML，Shiki 高亮，KaTeX 公式，运行时零请求。分组：DICOM 速查 / 点云开发手册 / WebGPU 实战笔记 / 数据结构与算法 / 开发日志。
 - **`/studio` 3D 沙盘**：three.js / R3F，一条走廊串起四间展房（机房 / DR / 检验科 / 体检中心，另有 DR 操作间作背景）；点地面、点电脑、点房间均可导航，右下角小地图跳站。支持深链 `?station=S3`（S1 报刊架 / S3 机房 / S4 DR / S5 检验科 / S7 体检中心）。
 - **`/studio3d`**：早期的 3D 实验路由，保留兼容。
@@ -32,6 +32,7 @@ components/site/              # 主页区块：Header / Section / CorridorMap / 
 ui/litefy/                    # Litefy UI 源码分发：components / skins / styles / utils（由 CLI 维护）
 litefy.json                   # Litefy 安装清单与路径（components/services/skins/styles/utils）
 content/shelf.ts              # 主页编排：五件作品、构建轨迹、技术栈、站点边界
+content/skills.ts             # AI 协作技能展示数据（四个通用 Agent Skills）
 content/about.ts              # 关于我板块数据：介绍、兴趣、特点、开源项目
 content/site.ts               # 站点级信息（技术画像 + 联系方式占位）
 lib/notes.ts                  # 手记数据层：frontmatter 解析、marked + Shiki + KaTeX（仅构建期导入）

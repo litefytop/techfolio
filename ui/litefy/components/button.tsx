@@ -1,5 +1,6 @@
 "use client";
 import React from "react";
+import { warnUnstyled } from "../utils/unstyled-warning";
 
 export type ButtonStatus = {
     icon: React.ReactNode;
@@ -14,6 +15,7 @@ export interface ButtonProps extends Omit<React.ComponentProps<"button">, "class
 }
 
 export function Button({ className, children, style, icon, status, "data-pure-icon": pureIcon, ...props }: ButtonProps) {
+    warnUnstyled("Button", className);
     const pure = pureIcon ?? (children === null || children === undefined || undefined);
     const statusIcon = status?.active ? status.icon : undefined;
     const leading = statusIcon ?? icon;

@@ -48,7 +48,8 @@ Pure class names — no install, no component, no interaction. They ride on the 
 ## Skeleton — `skeleton`
 
 - Loading placeholder pulse: motion-safe `animate-pulse` timing answered by the scheme, no interaction of its own.
-- Always pair with the surface and shape classes the placeholder needs, usually `bg-muted rounded-md` (the default loading layer of `Avatar` / `Image`); width, height and radius follow the content being replaced.
+- `bg-skeleton` is the shared derived skeleton surface (a fixed step from `muted` toward `muted-fg`); never use `bg-muted` for placeholders.
+- Always pair with the surface and shape classes the placeholder needs, usually `bg-skeleton rounded-md` (the default loading layer of `Avatar` / `Image`); width, height and radius follow the content being replaced.
 
 ## Capsules — `capsules`
 

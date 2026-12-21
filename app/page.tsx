@@ -6,6 +6,7 @@ import { cn } from '@/ui/litefy/utils'
 
 import { projectById } from '@/content/projects'
 import { ABOUT } from '@/content/about'
+import { AGENT_SKILLS } from '@/content/skills'
 import { COLOPHONE, SHELF_ROOMS } from '@/content/shelf'
 import { SITE } from '@/content/site'
 import { getGroupSlug, getNoteGroups, manualGroupCount, noteCount } from '@/lib/notes'
@@ -149,8 +150,40 @@ export default function ShelfPage() {
         </Section>
 
         <Section
-          id="notes"
+          id="skills"
           no="04"
+          label="AGENT SKILLS"
+          title="AI 协作技能"
+          lead="把重复的 AI 协作动作沉淀成可复用的 Agent Skills：通用规约写在 SKILL.md，项目地址与取值域留在 references 配置里。"
+        >
+          <div className="grid gap-4 sm:grid-cols-2">
+            {AGENT_SKILLS.map((s, i) => (
+              <article key={s.id} className="card bg-card p-6 text-card-fg">
+                <div className="flex h-full flex-col gap-4">
+                  <div className="flex items-start justify-between gap-3">
+                    <span className="font-label text-xs text-primary-independent">{String(i + 1).padStart(2, '0')}</span>
+                    <span className="chip bg-muted text-muted-fg">{s.role}</span>
+                  </div>
+                  <div className="flex flex-col gap-2">
+                    <h3 className="text-h3 m-0">{s.name}</h3>
+                    <p className="m-0 text-sm leading-body typo-secondary">{s.summary}</p>
+                  </div>
+                  <ul className="m-0 flex flex-col gap-1 p-0 text-xs leading-5 typo-secondary">
+                    {s.points.map((p) => (
+                      <li key={p} className="list-none">
+                        · {p}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </article>
+            ))}
+          </div>
+        </Section>
+
+        <Section
+          id="notes"
+          no="05"
           label="NOTES"
           title="笔记与手册"
           lead="飞书文档同步的公开写作档案：五件作品背后的协议、管线与算法推导，构建期渲染，零运行时请求。"
@@ -204,7 +237,7 @@ export default function ShelfPage() {
 
         <Section
           id="about"
-          no="05"
+          no="06"
           label="ABOUT"
           title="关于我"
           lead="求职模式：联系方式与兴趣摊开写清楚，其余边界照旧。"

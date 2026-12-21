@@ -1,5 +1,5 @@
 {
-  "version": "0.17.1",
+  "version": "0.19.0",
   "scheme": "minimal",
   "iconLibrary": "tabler",
   "components": {
@@ -45,7 +45,8 @@
       "icons/tabler/icon-triangle-alert",
       "icons/tabler/icon-x",
       "toc",
-      "popover"
+      "popover",
+      "icons/tabler/icon-mic"
     ]
   },
   "utils": {
@@ -53,7 +54,8 @@
     "installed": [
       "cn",
       "use-floating-panel",
-      "floating-position"
+      "floating-position",
+      "unstyled-warning"
     ]
   },
   "skins": {

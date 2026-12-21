@@ -44,6 +44,18 @@
 
 - Renders as an `<aside>` collapsible container; uncontrolled by default, controlled with `open` + `onOpenChange`.
 
+## TreeList
+
+- Always-visible hierarchical navigation: pass `items` and every group heading and child row renders open, with no collapse state, no chevron and no expand/collapse keys. Use it for persistent sidebars and docs navigation whose groups should never fold.
+- A node with `children` becomes a static group heading followed by its nested list; leaves are links when `href` is set, otherwise buttons calling `onValueChange(value)`. `value` marks the current leaf (`data-active`, and `aria-current="page"` on links).
+- For a collapsible tree with expand state, chevrons and arrow-key traversal, use `Tree` instead.
+
+## ConversationItem
+
+- One row of a conversation history or selectable sidebar list: an `<li>` whose main area is a native button — render it inside a `<ul>`.
+- `title` with optional `time` at the end of the title row, optional single-line `description`, and an optional `action` slot for a trailing icon button (rename, more actions); the action is a sibling of the main button, never nested.
+- `current` marks the current row (`aria-current="true"`, start marker bar, brand ink); non-current rows take the accent hover pair. `disabled` disables the main button and `onSelect` only — disable any control passed in `action` yourself.
+
 ## Separator
 
 - A line, or a line–text–line divider; vertical spacing comes from `gap`.

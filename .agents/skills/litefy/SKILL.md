@@ -18,7 +18,7 @@ Litefy copies component skeletons, skins, hooks, utils, and a stylesheet into th
 
 This skill is the home of Litefy usage. Read the file that covers the task before generating UI; the site pages are demo and API reference, they do not carry the usage rules.
 
-- `usage.md` — cross-component defaults: composition, container selection, placement, page width, variants and states, choice controls, field label layouts, tokens, accessibility floor.
+- `usage.md` — cross-component defaults: design plan, composition, container selection, placement, page width, variants and states, choice controls, field label layouts, tokens, appearance contract, accessibility floor.
 - `references/actions.md` — button, toggle, segment, chip group, menu, nav bar, swipe actions.
 - `references/forms.md` — form and field mechanics, every input and picker, choice controls, upload, transfer, tree, list box.
 - `references/navigation.md` — tabs, breadcrumb, pagination, pager, steps, toc, sidebar, separator, collapse and disclosure.
@@ -26,6 +26,7 @@ This skill is the home of Litefy usage. Read the file that covers the task befor
 - `references/feedback.md` — callout, toast, banner, progress and meters, count up, content transition, badge, avatar, image, masonry, watermark, preview card.
 - `references/overlays.md` — dialog, drawer, popover, tooltip, dropdown menu, context menu, command palette, and the placement rule.
 - `references/charts.md` — the SVG chart family: line, bar, donut, radar, heatmap, treemap, funnel, gauge, sparkline, diverging bar, dual axes, waterfall, legend.
+- `references/appearance.md` — appearance contract in practice: who owns skeleton, scheme tokens, skin and page layout; Do / Don't examples.
 - `references/utilities.md` — pure class names: `typo-*` / `typography`, `card` / `card-button`, `chip`, `kbd`, `paper-*`, `texture-*`, `capsules`, `skeleton`.
 - `references/templates.md` — whole-page compositions pulled with `npx litefy add templates/<slug>`.
 
@@ -43,16 +44,18 @@ Each accepts `--root <dir>` (default: cwd, walking up to `litefy.json`), scans t
 
 ## Core defaults
 
-- Compose installed components instead of hand-written HTML + Tailwind; pick either finished components or their exported low-level parts, never both, and never put a component's own parts inside it.
+- Prefer installed components: when a packaged component fits the shape and the container, use it — check the installed inventory and the registry first — and pick either finished components or their exported low-level parts, never both, and never put a component's own parts inside it. When no installed component fits the job (does not fit the container, lacks the behavior, or a local component is clearly better), a local component is allowed and not a violation, as long as it still uses the scheme tokens and the accessibility floor — never hard-code colors or re-skin a library component with override classes.
+- The skins lane already carries the active scheme's look: never re-skin a component with your own background, text color, border, radius or shadow classes, and never leave a page as bare stacked controls — the page still owns container, order, spacing, width lane and density context. Run the design plan in `usage.md` before composing a page; read `references/appearance.md` before styling.
 - Document flow is the default. A modal only interrupts a task the user must finish or abandon; a popover only holds controls in persistent compact chrome (topbar, sidebar) that apply immediately and globally.
 - Import components only from `@/ui/litefy/skins`; never import from `@/ui/litefy/components` or the bare `@/ui/litefy` barrel — those export the unstyled skeletons, which exist only for skins to compose. Hooks and utils come from `@/ui/litefy/utils`.
 - Button variants: primary carries priority, destructive marks high-risk actions only; outline is standalone (topbar, sidebar); text is used inline wherever the same row contains text (table row actions, pagination).
 - Field labels: vertical (default) for form-only pages; horizontal in height-constrained layouts (query form above a table); cell for single-line narrow list rows.
+- Field controls own their label, description and error row (`label` / `description` / `error`, with `invalid` marking the frame): pass them in instead of pairing an external label, helper text or error line, unless the developer explicitly asks for a custom layout. `labelPlacement` only moves that owned label: `floating` (default) tucks it into the frame's upper border notch; `top` sets it above the frame — use `top` in filter bars and query rows, where a `placeholder` is then allowed. The error row stays inside the frame in both modes, so nothing below the field shifts.
 - Static content never gets hover, and field prefix/suffix slots (`prefix` / `suffix`, `leading` / `trailing`) never get hover either — affix controls keep pointer cursor and focus only; a clickable card is a native button or link on `card` + `card-button`.
 - Semantic tokens only (`bg-background`, `text-primary-independent`); never hard-code color values; visual values come from the scheme's design.md.
-- Keep the scheme focus ring (`focus-visible:focus-ring`) and the 44px hit area (`min-h-control`); give icon-only controls an `aria-label`.
+- Keep the scheme focus ring (`focus-visible:focus-ring`) and the control-tier hit area (`min-h-control`: 36px desktop, 44px coarse pointer); give icon-only controls an `aria-label`. Do not pick control sizes: defaults already fit the scene — pagination, floating panels and data-table toolbars are compact by themselves (32px desktop, 44px coarse); when another container should be denser, add `density-compact` to the container instead of overriding one control's height; a block that must stay standard inside a compact container gets `density-regular` on its own wrapper.
 - Start from the template that matches the scenario (`references/templates.md`) instead of inventing a layout.
-- Page width follows the page type: only document and text-reading pages cap width (`max-w-[40em]` for running text); dashboards, charts and tables run full width, and tables should fit without horizontal scrolling.
+- Page width follows the page type: only document and text-reading pages cap width (`max-w-[40em]` for running text); any page that contains a table is exempt from that measure and runs full width (even when the rest of the page is prose), as do dashboards and charts, and tables should fit without horizontal scrolling.
 
 ## Documentation
 

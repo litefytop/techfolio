@@ -10,6 +10,7 @@
 
 ## Table
 
+- A page that contains a table is not width-limited, even when the rest of the page is prose: the page container runs full width and never takes the `max-w-[40em]` reading measure (see `usage.md`, Page Width).
 - Fills the host width (`w-full min-w-0`) and should fit without horizontal scrolling at desktop widths — the same rules apply to DataTable: share width with column `span` weights, use fixed `width` sparingly and keep the column sum inside the container, send long free-text columns through `collapse` (single-line `Ellipsis` with the full-text popover) or cap them with `maxWidth`, and let secondary cells wrap or shorten. The frame's horizontal scroll is a narrow-viewport fallback, not the default table shape.
 - Presentation only: no sorting, no column filters, no toolbar, no selection column — those belong to DataTable.
 - `caption` is for a read-only table that stands alone; interactive data tables omit it.
@@ -43,7 +44,8 @@
 
 ## Chat
 
-- Controlled message stream: `chats` plus role metadata renders avatar, name, bubble and action bar; waiting shows typing dots, failures take the semantic color.
+- Controlled message stream: `chats` plus role metadata renders avatar, name row (name and optional `time`), bubble and action bar; waiting shows typing dots, failures take the semantic color.
+- Put a timestamp on `ChatMessage.time`; it sits beside the name in muted text and the slot stays empty when unset.
 
 ## ThoughtLine
 

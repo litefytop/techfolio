@@ -11,7 +11,9 @@
 
 ## Toast
 
-- Global light notice: mount `<Toaster />` once, then call imperatively. Several toasts stack top-center and expand on hover.
+- Global light notice: mount `<Toaster />` once, then call imperatively. Several toasts stack top-center and expand on hover; hovering the viewport pauses every countdown.
+- Long messages stay single-line truncated at rest and wrap to the full text while the stack is expanded or the toast is pinned; keep `content` to one short sentence anyway.
+- Click a toast (or press Enter / Space on it) to pin it: the countdown bar freezes, the full text stays and the toast is never pushed under newer ones; click again to resume the remaining time. Pinned toasts are not subject to `visibleToasts`.
 
 ## Progress
 

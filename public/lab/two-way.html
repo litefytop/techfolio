@@ -71,9 +71,10 @@
   .row-label { font-size: 11px; color: var(--ink-2); font-weight: 600; display: flex; align-items: center; gap: 8px; }
   .row-label .hint { font-weight: 400; color: var(--ink-3); }
   .ptr-row, .row-body { display: flex; gap: 4px; }
-  .ptr-row { height: 18px; }
-  .pcell { width: 34px; height: 18px; position: relative; flex: 0 0 auto; }
-  .tag { position: absolute; left: 50%; top: 0; transform: translateX(-50%); font-size: 10px; line-height: 16px; font-family: var(--mono); font-weight: 700; white-space: nowrap; padding: 0 5px; border-radius: 4px; }
+  .ptr-row { height: 36px; }
+  .pcell { width: 34px; height: 36px; position: relative; flex: 0 0 auto; }
+  .tag { position: absolute; left: 50%; top: 18px; transform: translateX(-50%); font-size: 10px; line-height: 16px; font-family: var(--mono); font-weight: 700; white-space: nowrap; padding: 0 5px; border-radius: 4px; }
+  .tag.lane-high { top: 0; }
   .tag.window { color: var(--brand-ink); background: var(--brand-soft); }
   .tag.cut { color: var(--amber-deep); background: var(--amber-bg); }
   .tag.memory { color: var(--violet); background: var(--violet-bg); }
@@ -90,6 +91,10 @@
   .cell.mismatch .idx { color: var(--red); }
   .cell.scan { box-shadow: 0 0 0 2.5px rgba(79, 70, 229, .55); transform: translateY(-1px); z-index: 1; }
   .cell.cut-cell { border-color: var(--amber-line); }
+  .cell.probe-a { background: #e0e7ff; border-color: #818cf8; }
+  .cell.probe-b { background: var(--amber-bg); border-color: var(--amber-line); }
+  .cell.probe-ok { background: var(--green-bg); border-color: var(--green-line); }
+  .cell.probe-bad { background: var(--red-bg); border-color: var(--red-line); }
   .cell.dim { opacity: .55; }
   .legend { display: flex; flex-wrap: wrap; gap: 12px; font-size: 12px; color: var(--ink-2); padding-top: 10px; border-top: 1px dashed var(--line); }
   .legend span { display: inline-flex; align-items: center; gap: 6px; }
@@ -181,8 +186,9 @@
       <span><i class="sw left"></i>左串 x[0..cutPos]</span>
       <span><i class="sw right"></i>右串 x[cutPos+1..m-1]</span>
       <span><i class="sw ok"></i>已确认相等</span>
-      <span><i class="sw bad"></i>失配</span>
-      <span>scanPos：当前扫描位置</span>
+      <span><i class="sw bad"></i>失配 / 不等</span>
+      <span id="legendHint">预处理比较：cand+off（候选后缀）与 best+off（当前最大后缀）；周期判定：k 与 period+k</span>
+      <span>搜索：scanPos 当前扫描位置</span>
       <span>memory：左串已确认匹配到的最右下标（仅真分支）</span>
     </div>
   </section>
@@ -227,85 +233,182 @@
   'use strict';
 
   // ===== 算法模拟：严格按 Two-Way 的 Go 实现逐步记录状态 =====
-  function maxSuffix(pattern, m, greater) {
-    var best = -1, cand = 0, off = 1, period = 1;
+  // 预处理阶段把 maxSuffixLess / maxSuffixGreater 的每次比较也拆成帧，
+  // 让人看清 cutPos 与 period 是怎么一步步求出来的，而不是一上来就分好左右串。
+
+  function maxSuffixRun(pattern, m, greater, stage, label) {
+    var frames = [];
+    var best = -1, cand = 0, off = 1, outPeriod = 1;
+
+    function snap(extra) {
+      var s = Object.assign({
+        stage: stage, phaseLabel: '预处理', kind: 'neutral', title: '', desc: '', formula: '',
+        cand: cand, best: best, off: off, outPeriod: outPeriod,
+        probeA: null, probeB: null, probeEq: false,
+        matched: [], mismatchAt: null, scanPos: null, dir: null,
+        cutPos: null, period: 0, branch: '', isPeriodic: null, periodicK: null,
+        window: -1, memory: -1
+      }, extra);
+      s.matched = (extra && extra.matched ? extra.matched : []).slice();
+      frames.push(s);
+    }
+
+    snap({
+      title: label + '：从空后缀基准开始',
+      desc: '用候选起点 cand 和当前最大后缀起点 best 表示两个后缀，比较它们各自偏移 offset 处的字符。best = -1 表示空后缀基准。',
+      formula: 'best = -1，cand = 0，offset = 1，outputPeriod = 1'
+    });
+
     while (cand + off < m) {
-      var c = pattern[cand + off], b = pattern[best + off];
+      var ci = cand + off, bi = best + off;
+      var c = pattern[ci], b = pattern[bi];
       var skip = greater ? c > b : c < b;
       var take = greater ? c < b : c > b;
-      if (skip) { cand += off; off = 1; period = cand - best; }
-      else if (c === b) {
-        if (off !== period) off++;
-        else { cand += period; off = 1; }
-      } else if (take) { best = cand; cand = best + 1; off = 1; period = 1; }
+      var rel = c === b ? '==' : (c < b ? '<' : '>');
+
+      if (skip) {
+        var nc = cand + off, np = nc - best;
+        snap({
+          kind: 'mismatch', probeA: ci, probeB: bi, probeEq: false,
+          title: label + '：跳过候选后缀',
+          desc: 'x[' + ci + '] ' + rel + ' x[' + bi + ']：候选后缀在偏移 ' + off + ' 处' + (greater ? '更大' : '更小') + '，在「' + (greater ? '>=' : '<=') + ' 意义的最大后缀」里它不可能胜出。两者在 [0, offset) 完全相同，整段可以跳过：cand += offset，并用 cand - best 更新周期。',
+          formula: 'x[' + ci + ']="' + c + '" ' + rel + ' x[' + bi + ']="' + b + '" → cand：' + cand + ' → ' + nc + '，offset = 1，period = ' + nc + ' - (' + best + ') = ' + np
+        });
+        cand = nc; off = 1; outPeriod = np;
+      } else if (c === b) {
+        if (off !== outPeriod) {
+          var no = off + 1;
+          snap({
+            kind: 'match', probeA: ci, probeB: bi, probeEq: true,
+            title: label + '：相等，扩大比较偏移',
+            desc: '两个后缀在该偏移处相等，还没比满一个完整周期（offset ≠ period），继续往后比较。',
+            formula: 'x[' + ci + '] = x[' + bi + '] = "' + c + '" → offset：' + off + ' → ' + no
+          });
+          off = no;
+        } else {
+          var nc2 = cand + outPeriod;
+          snap({
+            kind: 'shift', probeA: ci, probeB: bi, probeEq: true,
+            title: label + '：比满一个周期仍相等',
+            desc: 'offset 已经等于周期，说明候选后缀与最大后缀重复了一个周期；候选起点前进一个周期，offset 回到 1 重新比较。',
+            formula: 'offset == period(' + outPeriod + ') → cand：' + cand + ' → ' + nc2 + '，offset = 1'
+          });
+          cand = nc2; off = 1;
+        }
+      } else {
+        var oldBest = best;
+        best = cand; cand = best + 1; off = 1; outPeriod = 1;
+        snap({
+          kind: 'found', probeA: ci, probeB: bi, probeEq: false,
+          title: label + '：候选后缀成为新的最大后缀',
+          desc: 'x[' + ci + '] ' + rel + ' x[' + bi + ']：候选后缀' + (greater ? '更小' : '更大') + '，更新 best 为当前候选起点；之后从 cand = best + 1、offset = 1、period = 1 重新找下一个候选。',
+          formula: 'x[' + ci + ']="' + c + '" ' + rel + ' x[' + bi + ']="' + b + '" → best：' + oldBest + ' → ' + best + '，cand = ' + cand + '，offset = 1，period = 1'
+        });
+      }
     }
-    return { pos: best, period: period };
+
+    snap({
+      kind: 'found',
+      title: label + ' 扫描结束',
+      desc: '候选起点已经越界（cand + offset ≥ m），当前 best 就是结果起点，outputPeriod 就是对应周期。',
+      formula: '返回 pos = ' + best + '，period = ' + outPeriod
+    });
+    return { frames: frames, pos: best, period: outPeriod };
   }
 
   function buildSteps(text, pattern) {
     var n = text.length, m = pattern.length;
     var steps = [];
-    var less = maxSuffix(pattern, m, false);
-    var greater = maxSuffix(pattern, m, true);
+    var less = maxSuffixRun(pattern, m, false, 'maxLess', 'maxSuffixLess');
+    var greater = maxSuffixRun(pattern, m, true, 'maxGreater', 'maxSuffixGreater');
+    steps = steps.concat(less.frames, greater.frames);
 
     var cutPos = less.pos, period = less.period;
     if (greater.pos > less.pos) { cutPos = greater.pos; period = greater.period; }
 
-    var isPeriodic = true;
-    for (var k = 0; k <= cutPos; k++) {
-      if (pattern[k] !== pattern[period + k]) { isPeriodic = false; break; }
+    function push(extra) {
+      var s = Object.assign({
+        stage: 'search', phaseLabel: '预处理', kind: 'neutral', title: '', desc: '', formula: '',
+        cutPos: cutPos, period: period, branch: '', isPeriodic: null,
+        window: -1, memory: -1, scanPos: null, dir: null,
+        matched: [], mismatchAt: null,
+        probeA: null, probeB: null, probeEq: false, periodicK: null
+      }, extra);
+      s.matched = (extra && extra.matched ? extra.matched : []).slice();
+      steps.push(s);
     }
+
+    // —— 预处理 1：比较两个候选，取更靠右的切点 ——
+    push({
+      stage: 'choose', kind: 'shift',
+      title: '预处理 1：两个候选比较，取更靠右的切点',
+      desc: 'maxSuffixLess 给出 (posLess, periodLess)，maxSuffixGreater 给出 (posGreater, periodGreater)。谁的后缀起点更靠右，就选谁作为切点 cutPos，周期取它对应的 period。',
+      formula: 'posLess = ' + less.pos + '，periodLess = ' + less.period + '；posGreater = ' + greater.pos + '，periodGreater = ' + greater.period +
+        '\n' + (less.pos > greater.pos ? 'posLess > posGreater' : 'posGreater ≥ posLess') + ' → cutPos = ' + cutPos + '，period = ' + period
+    });
+
+    // —— 预处理 2：切分左右串 ——
     var leftStr = cutPos >= 0 ? pattern.slice(0, cutPos + 1) : '(空)';
     var rightStr = cutPos + 1 <= m - 1 ? pattern.slice(cutPos + 1) : '(空)';
-    var branch = isPeriodic ? '真分支' : '假分支';
-
-    var base = {
-      phase: '预处理', kind: 'neutral', title: '', desc: '', formula: '',
-      window: -1, memory: -1, scanPos: null, dir: null,
-      matched: [], mismatchAt: null, cutPos: cutPos, period: period, branch: branch, isPeriodic: isPeriodic
-    };
-    function pre(partial) {
-      var s = Object.assign({}, base, partial);
-      s.matched = (partial.matched || []).slice();
-      steps.push(s);
-    }
-    function push(partial) {
-      var s = Object.assign({}, base, { phase: '搜索' }, partial);
-      s.matched = (partial.matched || []).slice();
-      steps.push(s);
-    }
-
-    pre({
-      kind: 'neutral', title: '预处理 1：求两个候选切点',
-      desc: 'maxSuffixLess 在「<= 意义」下求最大后缀，maxSuffixGreater 在「>= 意义」下求最大后缀，各自带回一个周期。',
-      formula: 'maxSuffixLess    → posLess = ' + less.pos + '，periodLess = ' + less.period + '\nmaxSuffixGreater → posGreater = ' + greater.pos + '，periodGreater = ' + greater.period
-    });
-    pre({
-      kind: 'shift', title: '预处理 2：取更靠右的切点',
-      desc: '比较 posLess 与 posGreater，取更大的那个作为切点 cutPos，周期取它对应的 period。',
-      formula: (less.pos > greater.pos ? 'posLess(' + less.pos + ') > posGreater(' + greater.pos + ')' : 'posGreater ≥ posLess') + ' → cutPos = ' + cutPos + '，period = ' + period
-    });
-    pre({
-      kind: 'shift', title: '预处理 3：切分左右串',
-      desc: '左串是 x[0..cutPos]（包含切点字符），右串是 x[cutPos+1..m-1]。搜索时总是先扫右串、再从右向左扫左串。',
+    push({
+      stage: 'split', kind: 'shift',
+      title: '预处理 2：按 cutPos 切分左右串',
+      desc: '左串是 x[0..cutPos]（包含切点字符），右串是 x[cutPos+1..m-1]。搜索时总是先向右扫右串，再从右向左扫左串。',
       formula: '左串 x[0..' + cutPos + '] = ' + leftStr + '\n右串 x[' + (cutPos + 1) + '..' + (m - 1) + '] = ' + rightStr
     });
-    pre({
-      kind: isPeriodic ? 'match' : 'mismatch',
-      title: '预处理 4：周期判定 → ' + branch,
+
+    // —— 预处理 3：周期判定，逐位比较 x[0..cutPos] 与 x[period..period+cutPos] ——
+    var mismatchK = -1;
+    for (var k = 0; k <= cutPos; k++) {
+      if (pattern[k] !== pattern[period + k]) { mismatchK = k; break; }
+    }
+    if (cutPos >= 0) {
+      for (var k2 = 0; k2 <= Math.min(cutPos, mismatchK === -1 ? cutPos : mismatchK); k2++) {
+        var eq = pattern[k2] === pattern[period + k2];
+        var other = period + k2 < m ? pattern[period + k2] : '∉';
+        push({
+          stage: 'periodic', kind: eq ? 'match' : 'mismatch', periodicK: k2,
+          probeA: k2, probeB: period + k2, probeEq: eq,
+          title: '预处理 3：周期判定，比较 x[' + k2 + '] 与 x[' + (period + k2) + ']',
+          desc: eq
+            ? '对应字符相等，继续检查下一位（直到比完 x[0..cutPos]）。'
+            : '对应字符不相等：模式串不是以 period 为周期重复的，判定为假分支。',
+          formula: 'x[' + k2 + ']="' + pattern[k2] + '" ' + (eq ? '==' : '!=') + ' x[' + (period + k2) + ']="' + other + '"'
+        });
+        if (!eq) break;
+      }
+    }
+
+    var isPeriodic = mismatchK === -1;
+    var safePeriod = Math.max(cutPos + 1, m - cutPos - 1) + 1;
+    push({
+      stage: 'split', kind: isPeriodic ? 'match' : 'mismatch',
+      branch: isPeriodic ? '真分支' : '假分支', isPeriodic: isPeriodic,
+      period: isPeriodic ? period : safePeriod,
+      title: '预处理 4：周期判定 → ' + (isPeriodic ? '真分支' : '假分支'),
       desc: isPeriodic
-        ? 'x[0..cutPos] 与 x[period..period+cutPos] 完全相等：模式串以 period 为周期，走真分支，可以用 memory 记忆已确认匹配的左段。'
-        : 'x[0..cutPos] 与 x[period..period+cutPos] 不相等：走假分支，没有 memory，安全大步长重算为 max(cutPos+1, m-cutPos-1)+1。',
+        ? 'x[0..cutPos] 与 x[period..period+cutPos] 全部相等：模式串以 period 为周期，走真分支，可以用 memory 记忆已确认匹配的左段。'
+        : '在 k = ' + mismatchK + ' 处不相等：走假分支（无周期），没有 memory，period 重算为 max(cutPos+1, m-cutPos-1) + 1。',
       formula: isPeriodic
         ? 'x[0..' + cutPos + '] == x[' + period + '..' + (period + cutPos) + '] → 真分支（有周期），period = ' + period
-        : 'x[0..' + cutPos + '] != x[' + period + '..' + (period + cutPos) + '] → 假分支（无周期），重算 period = max(' + (cutPos + 1) + ', ' + (m - cutPos - 1) + ') + 1'
+        : 'x[0..' + cutPos + '] != x[' + period + '..' + (period + cutPos) + '] → 假分支（无周期），重算 period = max(' + (cutPos + 1) + ', ' + (m - cutPos - 1) + ') + 1 = ' + safePeriod
     });
 
+    if (!isPeriodic) period = safePeriod;
+    var branchName = isPeriodic ? '真分支' : '假分支';
     var win = 0, mem = -1;
 
+    function pushSearch(extra) {
+      push(Object.assign({
+        stage: 'search', phaseLabel: '搜索', kind: 'neutral',
+        branch: branchName, isPeriodic: isPeriodic, cutPos: cutPos, period: period,
+        window: win, memory: mem
+      }, extra));
+    }
+
     if (isPeriodic) {
-      push({
-        kind: 'neutral', title: '搜索起点（真分支）', window: win, memory: mem,
+      pushSearch({
+        title: '搜索起点（真分支）',
         desc: 'window = 0 表示模式串对齐主串第 0 位；memory = -1 表示左串还没有已确认匹配的部分。',
         formula: 'window = 0，memory = -1，period = ' + period
       });
@@ -313,9 +416,8 @@
       while (win <= n - m) {
         var rStart = Math.max(cutPos, mem) + 1;
         var matched = [];
-        push({
-          kind: 'neutral', title: '右扫：从 max(cutPos, memory) + 1 开始', window: win, memory: mem,
-          scanPos: rStart, dir: 'right',
+        pushSearch({
+          title: '右扫：从 max(cutPos, memory) + 1 开始', scanPos: rStart, dir: 'right',
           desc: '先向右扫右串。起点取 max(cutPos, memory) + 1：有 memory 时，之前已确认匹配的部分不重扫。',
           formula: 'scanPos = max(' + cutPos + ', ' + mem + ') + 1 = ' + rStart
         });
@@ -325,17 +427,15 @@
           var pc = pattern[r], tc = text[win + r];
           if (pc === tc) {
             matched.push(r);
-            push({
-              kind: 'match', title: '右扫比较：相等', window: win, memory: mem, scanPos: r, dir: 'right',
-              matched: matched,
+            pushSearch({
+              kind: 'match', title: '右扫比较：相等', scanPos: r, dir: 'right', matched: matched,
               desc: 'x[' + r + '] 与 y[' + (win + r) + '] 相等，右扫继续前进一位。',
               formula: 'x[' + r + '] = ' + pc + ' == y[' + (win + r) + '] = ' + tc + ' → scanPos++'
             });
             r++;
           } else {
-            push({
-              kind: 'mismatch', title: '右扫比较：失配', window: win, memory: mem, scanPos: r, dir: 'right',
-              matched: matched, mismatchAt: r,
+            pushSearch({
+              kind: 'mismatch', title: '右扫比较：失配', scanPos: r, dir: 'right', matched: matched, mismatchAt: r,
               desc: '右串在第 ' + r + ' 位失配。窗口右移 scanPos - cutPos 位（已尝试的右串长度），memory 清空。',
               formula: 'x[' + r + '] = ' + pc + ' != y[' + (win + r) + '] = ' + tc + ' → window += ' + r + ' - ' + cutPos + ' = ' + (r - cutPos) + '，memory = -1'
             });
@@ -344,9 +444,8 @@
         }
 
         if (r >= m) {
-          push({
-            kind: 'neutral', title: '右串全部匹配 → 左扫', window: win, memory: mem, scanPos: cutPos, dir: 'left',
-            matched: matched,
+          pushSearch({
+            title: '右串全部匹配 → 左扫', scanPos: cutPos, dir: 'left', matched: matched,
             desc: '右串确认匹配。改从切点 cutPos 向左扫左串，只扫到 memory 为止（memory 左侧之前已确认匹配）。',
             formula: 'scanPos = cutPos = ' + cutPos + '，向左扫到 memory = ' + mem
           });
@@ -355,17 +454,15 @@
             var lp = pattern[l], lt = text[win + l];
             if (lp === lt) {
               matched.push(l);
-              push({
-                kind: 'match', title: '左扫比较：相等', window: win, memory: mem, scanPos: l, dir: 'left',
-                matched: matched,
+              pushSearch({
+                kind: 'match', title: '左扫比较：相等', scanPos: l, dir: 'left', matched: matched,
                 desc: 'x[' + l + '] 与 y[' + (win + l) + '] 相等，左扫继续向左一位。',
                 formula: 'x[' + l + '] = ' + lp + ' == y[' + (win + l) + '] = ' + lt + ' → scanPos--'
               });
               l--;
             } else {
-              push({
-                kind: 'mismatch', title: '左扫比较：失配', window: win, memory: mem, scanPos: l, dir: 'left',
-                matched: matched, mismatchAt: l,
+              pushSearch({
+                kind: 'mismatch', title: '左扫比较：失配', scanPos: l, dir: 'left', matched: matched, mismatchAt: l,
                 desc: '左串失配。因为模式串以 period 为周期，整个模式串可以右移一个 period；右移后左端 m - period 个字符已确认匹配，更新 memory。',
                 formula: 'x[' + l + '] = ' + lp + ' != y[' + (win + l) + '] = ' + lt + ' → window += ' + period + '，memory = m - period - 1 = ' + (m - period - 1)
               });
@@ -374,8 +471,8 @@
           }
 
           if (l <= mem) {
-            push({
-              kind: 'found', title: '匹配成功！', window: win, memory: mem, scanPos: l, dir: 'left',
+            pushSearch({
+              kind: 'found', title: '匹配成功！', scanPos: l, dir: 'left',
               matched: matched.concat(range(0, m - 1)),
               desc: '左右串都确认匹配，模式串完整出现在主串位置 ' + win + '。',
               formula: '返回 window = ' + win + '（y[' + win + '..' + (win + m - 1) + '] == x[0..' + (m - 1) + ']）'
@@ -386,9 +483,8 @@
           var oldWin = win;
           win += period;
           var nextMem = m - period - 1;
-          push({
-            kind: 'shift', title: '左扫失配：右移一个 period', window: win, memory: nextMem,
-            scanPos: null, dir: null,
+          pushSearch({
+            kind: 'shift', title: '左扫失配：右移一个 period', memory: nextMem, scanPos: null, dir: null,
             desc: '左扫结束（失配），窗口右移一个 period，并设置 memory = m - period - 1：右移后左端这一段仍然匹配。',
             formula: 'window：' + oldWin + ' → ' + win + '（+' + period + '），memory = ' + m + ' - ' + period + ' - 1 = ' + nextMem
           });
@@ -398,35 +494,30 @@
           var oldWin2 = win;
           win += shift;
           mem = -1;
-          push({
-            kind: 'shift', title: '右扫失配：小步右移', window: win, memory: -1,
-            scanPos: null, dir: null,
+          pushSearch({
+            kind: 'shift', title: '右扫失配：小步右移', memory: -1, scanPos: null, dir: null,
             desc: '窗口右移 scanPos - cutPos 位；窗口变了，memory 作废清成 -1。',
             formula: 'window：' + oldWin2 + ' → ' + win + '（+' + (r - cutPos) + ' = scanPos ' + r + ' - cutPos ' + cutPos + '），memory = -1'
           });
         }
       }
     } else {
-      var safePeriod = Math.max(cutPos + 1, m - cutPos - 1) + 1;
-      period = safePeriod;
-      base.period = period;
-      push({
-        kind: 'shift', title: '假分支：重算安全大步长 period', window: 0, memory: -1,
-        desc: '无周期，没有 memory 机制；period 重算为 max(cutPos+1, m-cutPos-1) + 1，保证不漏匹配。',
-        formula: 'period = max(' + (cutPos + 1) + ', ' + (m - cutPos - 1) + ') + 1 = ' + safePeriod
+      pushSearch({
+        kind: 'shift', title: '假分支：重算安全大步长 period', memory: -1,
+        desc: '无周期，没有 memory 机制；period 已重算为 max(cutPos+1, m-cutPos-1) + 1，保证不漏匹配。',
+        formula: 'period = ' + period + '，window = 0'
       });
-      push({
-        kind: 'neutral', title: '搜索起点（假分支）', window: 0, memory: -1,
+      pushSearch({
+        title: '搜索起点（假分支）',
         desc: 'window = 0。右扫每次固定从 cutPos + 1 开始，左扫必须一路扫到下标 -1。',
-        formula: 'window = 0，period = ' + safePeriod
+        formula: 'window = 0，period = ' + period
       });
 
       while (win <= n - m) {
         var matchedF = [];
         var r0 = cutPos + 1;
-        push({
-          kind: 'neutral', title: '右扫：固定从 cutPos + 1 开始', window: win, memory: -1,
-          scanPos: r0, dir: 'right', matched: matchedF,
+        pushSearch({
+          title: '右扫：固定从 cutPos + 1 开始', scanPos: r0, dir: 'right', matched: matchedF,
           desc: '假分支没有 memory，右扫每次都从 cutPos + 1 开始向右扫右串。',
           formula: 'scanPos = cutPos + 1 = ' + r0
         });
@@ -435,17 +526,15 @@
           var pcf = pattern[rf], tcf = text[win + rf];
           if (pcf === tcf) {
             matchedF.push(rf);
-            push({
-              kind: 'match', title: '右扫比较：相等', window: win, memory: -1, scanPos: rf, dir: 'right',
-              matched: matchedF,
+            pushSearch({
+              kind: 'match', title: '右扫比较：相等', scanPos: rf, dir: 'right', matched: matchedF,
               desc: 'x[' + rf + '] 与 y[' + (win + rf) + '] 相等，右扫继续前进一位。',
               formula: 'x[' + rf + '] = ' + pcf + ' == y[' + (win + rf) + '] = ' + tcf + ' → scanPos++'
             });
             rf++;
           } else {
-            push({
-              kind: 'mismatch', title: '右扫比较：失配', window: win, memory: -1, scanPos: rf, dir: 'right',
-              matched: matchedF, mismatchAt: rf,
+            pushSearch({
+              kind: 'mismatch', title: '右扫比较：失配', scanPos: rf, dir: 'right', matched: matchedF, mismatchAt: rf,
               desc: '右串失配。窗口右移 scanPos - cutPos 位。',
               formula: 'x[' + rf + '] = ' + pcf + ' != y[' + (win + rf) + '] = ' + tcf + ' → window += ' + rf + ' - ' + cutPos + ' = ' + (rf - cutPos)
             });
@@ -454,9 +543,8 @@
         }
 
         if (rf >= m) {
-          push({
-            kind: 'neutral', title: '右串全部匹配 → 左扫', window: win, memory: -1, scanPos: cutPos, dir: 'left',
-            matched: matchedF,
+          pushSearch({
+            title: '右串全部匹配 → 左扫', scanPos: cutPos, dir: 'left', matched: matchedF,
             desc: '右串确认匹配，从 cutPos 向左扫左串；假分支没有 memory，要扫到下标 -1 为止。',
             formula: 'scanPos = cutPos = ' + cutPos + '，向左扫到 -1'
           });
@@ -465,17 +553,15 @@
             var lpf = pattern[lf], ltf = text[win + lf];
             if (lpf === ltf) {
               matchedF.push(lf);
-              push({
-                kind: 'match', title: '左扫比较：相等', window: win, memory: -1, scanPos: lf, dir: 'left',
-                matched: matchedF,
+              pushSearch({
+                kind: 'match', title: '左扫比较：相等', scanPos: lf, dir: 'left', matched: matchedF,
                 desc: 'x[' + lf + '] 与 y[' + (win + lf) + '] 相等，左扫继续向左一位。',
                 formula: 'x[' + lf + '] = ' + lpf + ' == y[' + (win + lf) + '] = ' + ltf + ' → scanPos--'
               });
               lf--;
             } else {
-              push({
-                kind: 'mismatch', title: '左扫比较：失配', window: win, memory: -1, scanPos: lf, dir: 'left',
-                matched: matchedF, mismatchAt: lf,
+              pushSearch({
+                kind: 'mismatch', title: '左扫比较：失配', scanPos: lf, dir: 'left', matched: matchedF, mismatchAt: lf,
                 desc: '左串失配。无论对错，左扫结束后都跳一个重算后的 period。',
                 formula: 'x[' + lf + '] = ' + lpf + ' != y[' + (win + lf) + '] = ' + ltf + ' → window += period(' + period + ')'
               });
@@ -484,8 +570,8 @@
           }
 
           if (lf < 0) {
-            push({
-              kind: 'found', title: '匹配成功！', window: win, memory: -1, scanPos: lf, dir: 'left',
+            pushSearch({
+              kind: 'found', title: '匹配成功！', scanPos: lf, dir: 'left',
               matched: matchedF.concat(range(0, m - 1)),
               desc: '左右串都确认匹配，模式串完整出现在主串位置 ' + win + '。',
               formula: '返回 window = ' + win + '（y[' + win + '..' + (win + m - 1) + '] == x[0..' + (m - 1) + ']）'
@@ -495,9 +581,8 @@
 
           var oldWinF = win;
           win += period;
-          push({
-            kind: 'shift', title: '左扫失配：跳一个 period', window: win, memory: -1,
-            scanPos: null, dir: null,
+          pushSearch({
+            kind: 'shift', title: '左扫失配：跳一个 period', scanPos: null, dir: null,
             desc: '左扫结束后跳一个重算后的安全大步长 period，窗口右移。',
             formula: 'window：' + oldWinF + ' → ' + win + '（+' + period + '）'
           });
@@ -505,9 +590,8 @@
           var oldWinF2 = win;
           var shiftF = rf - cutPos;
           win += shiftF;
-          push({
-            kind: 'shift', title: '右扫失配：小步右移', window: win, memory: -1,
-            scanPos: null, dir: null,
+          pushSearch({
+            kind: 'shift', title: '右扫失配：小步右移', scanPos: null, dir: null,
             desc: '窗口右移 scanPos - cutPos 位，重新从 cutPos + 1 开始右扫。',
             formula: 'window：' + oldWinF2 + ' → ' + win + '（+' + shiftF + ' = scanPos ' + rf + ' - cutPos ' + cutPos + '）'
           });
@@ -515,8 +599,8 @@
       }
     }
 
-    push({
-      kind: 'neutral', title: '搜索结束：未找到匹配', window: win, memory: mem, scanPos: null, dir: null,
+    pushSearch({
+      title: '搜索结束：未找到匹配', scanPos: null, dir: null,
       desc: 'window 已经超过 n - m，主串里没有完整匹配模式串的位置。',
       formula: 'window = ' + win + ' > n - m = ' + (n - m) + ' → 返回 -1'
     });
@@ -581,14 +665,17 @@
 
   function makePtrRow(count, markers) {
     var frag = document.createDocumentFragment();
+    var seq = 0;
     for (var i = 0; i < count; i++) {
       var pc = document.createElement('div');
       pc.className = 'pcell';
       markers.filter(function (m) { return m && m.at === i; }).forEach(function (m) {
         var tag = document.createElement('span');
-        tag.className = 'tag ' + m.cls;
+        // 相邻/同格的多个指针标签上下错层，避免胶囊互相遮挡
+        tag.className = 'tag ' + m.cls + (seq % 2 === 1 ? ' lane-high' : '');
         tag.textContent = m.label;
         pc.appendChild(tag);
+        seq++;
       });
       frag.appendChild(pc);
     }
@@ -601,23 +688,30 @@
     var s = state.steps[state.cur];
     if (!s) return;
 
+    var stage = s.stage;
+    var isSearch = stage === 'search';
+    var isSuffixScan = stage === 'maxLess' || stage === 'maxGreater';
+    var isPeriodicStage = stage === 'periodic';
+    var splitShown = stage === 'split' || stage === 'periodic' || isSearch;
+    var cutKnown = s.cutPos != null;
+
     var matchedSet = {};
     (s.matched || []).forEach(function (i) { matchedSet[i] = true; });
     var win = s.window;
-    var hasWindow = win != null && win >= 0;
+    var hasWindow = isSearch && win != null && win >= 0;
 
-    // —— 主串指针行 & 字符行 ——
+    // —— 主串指针行 & 字符行（预处理阶段保持原样，不高亮） ——
     clearEl(els.ptrText); clearEl(els.rowText);
     var textMarkers = [];
     if (hasWindow) textMarkers.push({ at: win, label: 'window=' + win, cls: 'window' });
-    if (s.phase === '搜索' && hasWindow && s.scanPos != null && s.scanPos >= 0 && s.scanPos < m) {
+    if (isSearch && hasWindow && s.scanPos != null && s.scanPos >= 0 && s.scanPos < m) {
       textMarkers.push({ at: win + s.scanPos, label: s.dir === 'left' ? '左扫' : '右扫', cls: 'scan' });
     }
     els.ptrText.appendChild(makePtrRow(n, textMarkers));
     for (var i = 0; i < n; i++) {
       var tc = makeCell(text[i], i, false);
       if (hasWindow && i >= win && i < win + m) tc.classList.add('in-window');
-      if (s.phase === '搜索' && hasWindow) {
+      if (isSearch && hasWindow) {
         var off = i - win;
         if (off >= 0 && off < m) {
           if (matchedSet[off]) tc.classList.add('matched');
@@ -631,27 +725,46 @@
     // —— 模式串指针行 & 字符行 ——
     clearEl(els.ptrPat); clearEl(els.rowPat);
     var patMarkers = [];
-    if (s.cutPos >= 0 && s.cutPos < m) patMarkers.push({ at: s.cutPos, label: 'cutPos=' + s.cutPos, cls: 'cut' });
-    if (s.memory != null && s.memory >= 0 && s.memory < m) patMarkers.push({ at: s.memory, label: 'memory=' + s.memory, cls: 'memory' });
-    if (s.phase === '搜索' && s.scanPos != null && s.scanPos >= 0 && s.scanPos < m) {
-      patMarkers.push({ at: s.scanPos, label: 'scanPos=' + s.scanPos, cls: 'scan' });
+    if (isSuffixScan) {
+      if (s.probeA != null) patMarkers.push({ at: s.probeA, label: 'cand+off=' + s.probeA, cls: 'scan' });
+      if (s.probeB != null) patMarkers.push({ at: s.probeB, label: 'best+off=' + s.probeB, cls: 'cut' });
+    } else if (isPeriodicStage) {
+      if (s.probeA != null) patMarkers.push({ at: s.probeA, label: 'k=' + s.probeA, cls: 'scan' });
+      if (s.probeB != null && s.probeB >= 0 && s.probeB < m) patMarkers.push({ at: s.probeB, label: 'period+k=' + s.probeB, cls: 'cut' });
+    } else {
+      if (cutKnown && s.cutPos >= 0 && s.cutPos < m) patMarkers.push({ at: s.cutPos, label: 'cutPos=' + s.cutPos, cls: 'cut' });
+      if (isSearch && s.memory != null && s.memory >= 0 && s.memory < m) patMarkers.push({ at: s.memory, label: 'memory=' + s.memory, cls: 'memory' });
+      if (isSearch && s.scanPos != null && s.scanPos >= 0 && s.scanPos < m) {
+        patMarkers.push({ at: s.scanPos, label: 'scanPos=' + s.scanPos, cls: 'scan' });
+      }
     }
     els.ptrPat.appendChild(makePtrRow(m, patMarkers));
     for (var j = 0; j < m; j++) {
       var pcEl = makeCell(pattern[j], j, true);
-      if (s.phase === '预处理') {
-        if (s.cutPos >= 0 && j <= s.cutPos) pcEl.classList.add('left-part');
-        else if (j > s.cutPos) pcEl.classList.add('right-part');
-      } else {
+      if (isSuffixScan) {
+        if (s.probeA === j) pcEl.classList.add('probe-a');
+        if (s.probeB === j) pcEl.classList.add('probe-b');
+        if (s.probeA === j || s.probeB === j) {
+          if (s.probeEq) pcEl.classList.add('probe-ok');
+          else if (s.probeA === j) pcEl.classList.add('probe-bad');
+        }
+      } else if (isPeriodicStage) {
+        if (cutKnown) pcEl.classList.add(j <= s.cutPos ? 'left-part' : 'right-part');
+        if (s.probeA === j) pcEl.classList.add('probe-a');
+        if (s.probeB === j) pcEl.classList.add('probe-b');
+        if (s.probeA === j || s.probeB === j) pcEl.classList.add(s.probeEq ? 'probe-ok' : 'probe-bad');
+      } else if (splitShown && !isSearch) {
+        if (cutKnown) pcEl.classList.add(j <= s.cutPos ? 'left-part' : 'right-part');
+      } else if (isSearch) {
         if (matchedSet[j]) pcEl.classList.add('matched');
         if (s.mismatchAt === j) pcEl.classList.add('mismatch');
         if (s.scanPos === j) pcEl.classList.add('scan');
-        if (j <= s.cutPos) pcEl.classList.add('cut-cell');
+        if (cutKnown && j <= s.cutPos) pcEl.classList.add('cut-cell');
       }
       els.rowPat.appendChild(pcEl);
     }
 
-    // —— 状态条 ——
+    // —— 状态条：固定 6 项，不换行、不随阶段增减 ——
     clearEl(els.stats);
     function addStat(label, value, cls) {
       var el = document.createElement('span');
@@ -662,20 +775,33 @@
       el.appendChild(b);
       els.stats.appendChild(el);
     }
-    if (s.branch) addStat('分支', s.branch, s.isPeriodic ? 'is-true' : 'is-false');
-    else addStat('分支', '—');
-    addStat('cutPos', String(s.cutPos));
-    addStat('period', String(s.period));
-    var searching = s.phase === '搜索';
-    addStat('window', searching && s.window >= 0 ? String(s.window) : '—');
-    addStat('memory', searching ? String(s.memory) : '—', searching && s.isPeriodic && s.memory >= 0 ? 'is-memory' : '');
-    addStat('scanPos', searching && s.scanPos != null ? String(s.scanPos) : '—');
+    var stats;
+    if (isSuffixScan) {
+      stats = [
+        { label: '算法', value: stage === 'maxLess' ? 'maxSuffixLess' : 'maxSuffixGreater' },
+        { label: 'best', value: String(s.best) },
+        { label: 'cand', value: String(s.cand) },
+        { label: 'offset', value: String(s.off) },
+        { label: 'outPeriod', value: String(s.outPeriod) },
+        { label: '比较', value: s.probeA != null ? 'x[' + s.probeA + '] vs x[' + s.probeB + ']' : '—' }
+      ];
+    } else {
+      stats = [
+        { label: '分支', value: s.branch || (isPeriodicStage ? '判定中' : '—'), cls: s.branch ? (s.isPeriodic ? 'is-true' : 'is-false') : '' },
+        { label: 'cutPos', value: cutKnown ? String(s.cutPos) : '—' },
+        { label: 'period', value: cutKnown ? String(s.period) : '—' },
+        { label: 'window', value: hasWindow ? String(s.window) : '—' },
+        { label: 'memory', value: isSearch ? String(s.memory) : '—', cls: isSearch && s.isPeriodic && s.memory >= 0 ? 'is-memory' : '' },
+        { label: 'scanPos', value: isSearch && s.scanPos != null ? String(s.scanPos) : '—' }
+      ];
+    }
+    stats.forEach(function (st) { addStat(st.label, st.value, st.cls); });
 
     // —— 讲解卡 ——
     els.stepNo.textContent = '第 ' + (state.cur + 1) + ' / ' + state.steps.length + ' 步';
     els.stepKind.textContent = KIND_LABEL[s.kind] || s.kind;
     els.stepKind.className = 'step-kind ' + (KIND_CLASS[s.kind] || '');
-    els.stepPhase.textContent = '阶段：' + s.phase + (s.branch ? ' · ' + s.branch : '');
+    els.stepPhase.textContent = '阶段：' + (s.phaseLabel || (isSearch ? '搜索' : '预处理')) + (s.branch ? ' · ' + s.branch : '');
     els.stepTitle.textContent = s.title;
     els.stepDesc.textContent = s.desc;
     els.formula.textContent = s.formula || '—';
@@ -750,7 +876,7 @@
       gNo.textContent = '第 ' + (i + 1) + ' / ' + state.steps.length + ' 步';
       gKind.textContent = KIND_LABEL[s.kind] || s.kind;
       gKind.className = 'step-kind ' + (KIND_CLASS[s.kind] || '');
-      if (gPhase) gPhase.textContent = '阶段：' + s.phase + (s.branch ? ' · ' + s.branch : '');
+      if (gPhase) gPhase.textContent = '阶段：' + (s.phaseLabel || (s.stage === 'search' ? '搜索' : '预处理')) + (s.branch ? ' · ' + s.branch : '');
       gTitle.textContent = s.title;
       gDesc.textContent = s.desc;
       gFormula.textContent = s.formula || '—';

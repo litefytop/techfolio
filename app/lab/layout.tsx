@@ -1,4 +1,5 @@
 import '../site.css'
+import '../../components/lab/lab-demo.css'
 
 import type { Metadata } from 'next'
 import type { ReactNode } from 'react'
@@ -7,12 +8,13 @@ import { buttonVariants } from '@/ui/litefy/skins'
 import { cn } from '@/ui/litefy/utils'
 
 // 演示路由样式入口：与主页、笔记共用 app/site.css（Tailwind + Litefy + indigo 品牌覆盖）。
-// 演示本体是 public/lab/ 下的单文件 HTML，iframe 内嵌，样式与站内互不干扰。
+// 各演示的样式按 id 作用域隔离在 components/lab/lab-demo.css（.lab-demo-<id>），
+// 演示本体是 React 客户端组件，直接在文档流里渲染，不用 iframe。
 
 export const metadata: Metadata = {
   title: '算法可视化 · CODE CORRIDOR',
   description:
-    '把算法一步一步跑给你看：一个算法一个页面，先构建 next（pi）数组再看匹配过程，支持单步、自动播放、拖进度条与自定义输入，零依赖单文件页面。',
+    '把算法一步一步跑给你看：二分查找、快速 / 归并排序、滑动窗口、反转链表、BFS、拓扑排序、Dijkstra、0-1 背包与 KMP / Two-Way 字符串匹配，支持单步、自动播放、拖进度条与自定义输入。',
 }
 
 // 演示专用顶栏（server）：与笔记页同款骨架，只放跨路由链接。
@@ -55,7 +57,7 @@ export default function LabLayout({ children }: { children: ReactNode }) {
       {children}
       <footer className="border-t border-border">
         <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-8 text-xs leading-5 typo-secondary md:flex-row md:items-center md:justify-between md:px-6 lg:px-8">
-          <span>© 2026 CODE CORRIDOR · 算法可视化 · 演示为本机可运行的单文件页面，运行时零请求</span>
+          <span>© 2026 CODE CORRIDOR · 算法可视化 · 演示为站内 React 交互组件</span>
           <a href="/#knowledge" className={cn(buttonVariants.text, 'px-2')}>
             回知识库
             <IconArrowUpRight className="size-3.5" />

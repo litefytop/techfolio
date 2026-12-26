@@ -14,7 +14,7 @@ CodeCorridor 是一个纯静态导出的 Next.js 单仓站点：构建期把内�
 
 | 模块 | 位置 | 职责 |
 | --- | --- | --- |
-| 路由 | `app/` | `/` 主页（SSG）、`/notes` 手记、`/lab` 算法可视化索引 + `/lab/[id]` 单个算法展示页（iframe 内嵌 `public/lab/<id>.html`）、`/skills` 技能索引 + `/skills/[id]` 技能详情（概览 / 安装方式 / 在线预览，预览读 `content/agent-skills/` 快照）、`/studio`、`/studio3d`；样式入口按路由隔离 |
+| 路由 | `app/` | `/` 主页（SSG）、`/notes` 手记、`/lab` 算法可视化索引 + `/lab/[id]` 单个算法展示页（按 id 渲染 `components/lab/demos/` 的 React 客户端组件，样式按 `.lab-demo-<id>` 作用域隔离，无 iframe）、`/skills` 技能索引 + `/skills/[id]` 技能详情（概览 / 安装方式 / 在线预览，预览读 `content/agent-skills/` 快照）、`/studio`、`/studio3d`；样式入口按路由隔离 |
 | 主页组件 | `components/site/` | Header / Section / CorridorMap / WorkCard / Timeline / Stack / Footer |
 | 沙盘组件 | `components/studio/` | Scene / Guide / Furniture / HUD / 浮层 |
 | 作品与早期 3D | `components/works/`、`components/studio3d/` | 作品展示（含 FlowCanvas 节点图）与早期 3D 路由 |

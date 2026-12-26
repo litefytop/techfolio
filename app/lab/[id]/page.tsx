@@ -1,3 +1,4 @@
+import type { ComponentType } from 'react'
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { IconArrowUpRight } from '@tabler/icons-react'
@@ -5,13 +6,41 @@ import { buttonVariants } from '@/ui/litefy/skins'
 import { cn } from '@/ui/litefy/utils'
 
 import { LAB_DEMOS, getLabDemo, labPageHref } from '@/content/lab'
-import LabFrame from '@/components/lab/LabFrame'
+import DemoIntro from '@/components/lab/DemoIntro'
+import FullscreenButton from '@/components/lab/FullscreenButton'
+import LabKeyboardNav from '@/components/lab/LabKeyboardNav'
+import BfsDemo from '@/components/lab/demos/BfsDemo'
+import BinarySearchDemo from '@/components/lab/demos/BinarySearchDemo'
+import DijkstraDemo from '@/components/lab/demos/DijkstraDemo'
+import KmpDemo from '@/components/lab/demos/KmpDemo'
+import KnapsackDemo from '@/components/lab/demos/KnapsackDemo'
+import MergeSortDemo from '@/components/lab/demos/MergeSortDemo'
+import QuickSortDemo from '@/components/lab/demos/QuickSortDemo'
+import ReverseLinkedListDemo from '@/components/lab/demos/ReverseLinkedListDemo'
+import SlidingWindowDemo from '@/components/lab/demos/SlidingWindowDemo'
+import TopologicalSortDemo from '@/components/lab/demos/TopologicalSortDemo'
+import TwoWayDemo from '@/components/lab/demos/TwoWayDemo'
 
-// 单个演示页（/lab/[id]/）：一个算法一个页面——介绍 + 原理解析入口 + iframe 内嵌演示。
-// 静态导出（generateStaticParams + dynamicParams=false）；演示本体仍是 public/lab/<id>.html 单文件，
-// 同源 iframe 加载，全屏按钮直接开原文件。
+// 单个演示页（/lab/[id]/）：一个算法一个页面——介绍 + 原理解析入口 + 演示本体。
+// 演示本体全部是本仓库的 React 客户端组件，直接落在正常文档流里：
+// 不用 iframe、不限制高度、不裁剪内容；样式按演示 id 作用域隔离在 components/lab/lab-demo.css。
+// 「全屏演示」用浏览器 Fullscreen API 让 #lab-demo-root 铺满屏幕。
 
 export const dynamicParams = false
+
+const DEMO_COMPONENTS: Record<string, ComponentType> = {
+  'kmp': KmpDemo,
+  'two-way': TwoWayDemo,
+  'binary-search': BinarySearchDemo,
+  'quick-sort': QuickSortDemo,
+  'merge-sort': MergeSortDemo,
+  'sliding-window': SlidingWindowDemo,
+  'reverse-linked-list': ReverseLinkedListDemo,
+  'bfs': BfsDemo,
+  'topological-sort': TopologicalSortDemo,
+  'dijkstra': DijkstraDemo,
+  'knapsack': KnapsackDemo,
+}
 
 export function generateStaticParams() {
   return LAB_DEMOS.map((d) => ({ id: d.id }))
@@ -23,7 +52,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   if (!demo) return {}
   return {
     title: `${demo.name} · 算法可视化 · CODE CORRIDOR`,
-    description: `${demo.tagline} —— ${demo.kicker}，支持单步、自动播放、拖进度条与自定义输入，零依赖单文件页面。`,
+    description: `${demo.tagline} —— ${demo.kicker}，支持单步、自动播放、拖进度条与自定义输入。`,
   }
 }
 
@@ -31,6 +60,9 @@ export default async function LabDemoPage({ params }: { params: Promise<{ id: st
   const { id } = await params
   const demo = getLabDemo(id)
   if (!demo) notFound()
+
+  const Demo = DEMO_COMPONENTS[demo.id]
+  if (!Demo) notFound()
 
   const idx = LAB_DEMOS.findIndex((d) => d.id === demo.id)
   const prev = LAB_DEMOS[idx - 1]
@@ -69,37 +101,40 @@ export default async function LabDemoPage({ params }: { params: Promise<{ id: st
             ))}
           </div>
           <div className="mt-2 flex flex-wrap items-center gap-3">
+            <DemoIntro name={demo.name} intro={demo.intro} />
             <a className={buttonVariants.outline} href={demo.note.href}>
-              看算法文档：{demo.note.label}
+              看算法文档
               <IconArrowUpRight className="size-4" />
             </a>
-            <a className={buttonVariants.primary} href={demo.href} target="_blank" rel="noreferrer">
-              全屏打开
-              <IconArrowUpRight className="size-4" />
-            </a>
+            <FullscreenButton />
           </div>
         </div>
 
-        {/* 内嵌演示：iframe 高度随演示页内容自动撑开 */}
+        {/* 演示本体：React 组件，直接在文档流里，高度自然撑开 */}
         <div className="mt-8 overflow-hidden rounded-xl border border-border bg-background shadow-sm">
-          <LabFrame src={demo.href} title={`${demo.name}（可交互演示）`} />
+          <Demo />
         </div>
         <p className="mt-3 text-xs leading-5 typo-secondary">
-          演示在框内直接操作（← → 单步、空格播放 / 暂停）；区块较小时点「全屏打开」体验更好。
+          演示直接嵌入页面（← → 单步、空格播放 / 暂停、Ctrl / ⌘ + ← / → 切换上一个 / 下一个）；想铺满屏幕可点「全屏演示」。
         </p>
 
-        {/* 上一个 / 下一个演示：目前只有一件，等第二件进来自动出现 */}
+        <LabKeyboardNav
+          prevHref={prev ? labPageHref(prev.id) : undefined}
+          nextHref={next ? labPageHref(next.id) : undefined}
+        />
+
+        {/* 上一个 / 下一个演示：按 LAB_DEMOS 顺序自动生成 */}
         {prev || next ? (
           <nav className="mt-12 grid gap-4 border-t border-border pt-6 sm:grid-cols-2" aria-label="其他演示">
             {prev ? (
-              <a href={labPageHref(prev.id)} className={cn(buttonVariants.outline, 'justify-between')}>
+              <a href={labPageHref(prev.id)} className={cn(buttonVariants.outline, 'justify-self-start')}>
                 <span>← {prev.name}</span>
               </a>
             ) : (
               <span />
             )}
             {next ? (
-              <a href={labPageHref(next.id)} className={cn(buttonVariants.outline, 'justify-between')}>
+              <a href={labPageHref(next.id)} className={cn(buttonVariants.outline, 'justify-between sm:justify-self-end')}>
                 <span>{next.name} →</span>
               </a>
             ) : null}

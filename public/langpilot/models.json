@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "app": "LangPilot",
+  "updatedAt": "2026-12-26",
+  "note": "模型下载地址清单。一次只允许改 urls；sizeBytes 与 sha256 必须与 App 内置值一致，下载后由 App 校验 SHA-256。",
+  "models": [
+    {
+      "id": "asr-sense-voice",
+      "component": "asr",
+      "title": "离线语音识别 · SenseVoice-Small",
+      "shortName": "SenseVoice-Small",
+      "sizeBytes": 239233841,
+      "sha256": "c71f0ce00bec95b07744e116345e33d8cbbe08cef896382cf907bf4b51a2cd51",
+      "targetDir": "models/asr",
+      "fileName": "model.int8.onnx",
+      "urls": [
+        "https://hf-mirror.com/csukuangfj/sherpa-onnx-sense-voice-zh-en-ja-ko-yue-2024-07-17/resolve/main/model.int8.onnx",
+        "https://huggingface.co/csukuangfj/sherpa-onnx-sense-voice-zh-en-ja-ko-yue-2024-07-17/resolve/main/model.int8.onnx"
+      ]
+    },
+    {
+      "id": "chat-qwen3-1.7b",
+      "component": "chat",
+      "title": "离线对话模型 · Qwen3-1.7B（Q4_K_M）",
+      "shortName": "Qwen3-1.7B",
+      "sizeBytes": 1107409472,
+      "sha256": "b139949c5bd74937ad8ed8c8cf3d9ffb1e99c866c823204dc42c0d91fa181897",
+      "targetDir": "models/chat/qwen3-1.7b",
+      "fileName": "Qwen3-1.7B-Q4_K_M.gguf",
+      "urls": [
+        "https://hf-mirror.com/unsloth/Qwen3-1.7B-GGUF/resolve/main/Qwen3-1.7B-Q4_K_M.gguf",
+        "https://huggingface.co/unsloth/Qwen3-1.7B-GGUF/resolve/main/Qwen3-1.7B-Q4_K_M.gguf"
+      ]
+    },
+    {
+      "id": "chat-qwen3-0.6b",
+      "component": "chat",
+      "title": "离线对话模型 · Qwen3-0.6B（Q4_K_M）",
+      "shortName": "Qwen3-0.6B",
+      "sizeBytes": 396705472,
+      "sha256": "ac2d97712095a558e31573f62f466a3f9d93990898b0ec79d7c974c1780d524a",
+      "targetDir": "models/chat/qwen3-0.6b",
+      "fileName": "Qwen3-0.6B-Q4_K_M.gguf",
+      "urls": [
+        "https://hf-mirror.com/unsloth/Qwen3-0.6B-GGUF/resolve/main/Qwen3-0.6B-Q4_K_M.gguf",
+        "https://huggingface.co/unsloth/Qwen3-0.6B-GGUF/resolve/main/Qwen3-0.6B-Q4_K_M.gguf"
+      ]
+    }
+  ]
+}

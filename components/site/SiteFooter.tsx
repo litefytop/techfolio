@@ -25,7 +25,7 @@ export default function SiteFooter() {
           <a href="/skills/" className={cn(buttonVariants.text, 'px-2')}>
             技能
           </a>
-          <a href="/studio/" className={cn(buttonVariants.text, 'px-2')}>
+                    <a href="/studio/" className={cn(buttonVariants.text, 'px-2')}>
             3D 沙盘
           </a>
           <a href={SITE.links.litefy} target="_blank" rel="noreferrer" className={cn(buttonVariants.text, 'px-2')}>

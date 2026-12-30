@@ -91,45 +91,7 @@ html {
   scroll-margin-top: 5.5rem;
 }
 
-/* ---------- 手记正文目录：窄屏折叠块（xl+ 走 litefy Toc 组件，样式在 skins/toc） ---------- */
-.note-toc-details ul {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.note-toc-details a {
-  display: block;
-  padding: 0.25rem 0.625rem;
-  border-left: 2px solid transparent;
-  font-size: 0.8125rem;
-  line-height: 1.5;
-  color: var(--muted-foreground);
-  text-decoration: none;
-}
-.note-toc-details a:hover {
-  color: var(--foreground);
-  border-left-color: var(--primary, #5b6cff);
-}
-.note-toc-details li[data-depth='3'] a {
-  padding-left: 1.375rem;
-  font-size: 0.75rem;
-}
-.note-toc-details {
-  border: 1px solid var(--border);
-  border-radius: 0.625rem;
-  padding: 0.5rem 0.75rem;
-  background: var(--muted, transparent);
-}
-.note-toc-details summary {
-  cursor: pointer;
-  font-size: 0.8125rem;
-  font-weight: 600;
-  color: var(--foreground);
-  user-select: none;
-}
-.note-toc-details ul {
-  margin-top: 0.375rem;
-}
+/* 手记正文排版：窄屏目录走 litefy Toc 的右下角悬浮按钮 + 弹出面板 */
 
 .note-body p {
   margin: 0.875rem 0;

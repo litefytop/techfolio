@@ -1,5 +1,5 @@
 // 本地适配（勿删，litefy update 后需重打）：/notes 页顶栏是 sticky h-16（64px）——
-// 目录栏 sticky top-8→top-20，status 悬浮钮 max-xl:fixed top-4→top-20，避免被顶栏盖住。
+// 目录栏 sticky top-8→top-20；窄屏（< xl）悬浮按钮固定在右下角，滚动时始终悬浮可见。
 import { Toc as TocHeadless } from "../components/toc";
 import type { TocProps } from "../components/toc";
 import { cn, mergeSlots } from "../utils/cn";
@@ -25,7 +25,7 @@ const thumbClasses =
   "origin-top transition-transform duration-sm ease-frame";
 
 const statusFixedClasses =
-  "hidden z-40 top-20 right-4 max-xl:fixed max-xl:flex items-center gap-x-2 " +
+  "hidden z-40 max-xl:fixed max-xl:flex max-xl:bottom-5 max-xl:right-4 items-center gap-x-2 " +
   "max-w-[min(16rem,100vw-6rem)]";
 const statusClasses = /* @__PURE__ */ cn(
   statusFixedClasses,
